@@ -5,51 +5,75 @@ const Props = ((A,R)=>{
   const {random,hash,mix}=R;
   const side=[-1,1], tau=PI*2;
   function pine(b,x,y,z,h,seed=6,plain=false){
-    const r=random(seed*83+667),n=plain===2?6:plain?8:Batch.lite?12:19;
-    const layers=plain?3:4,high=seed%2?'#25787c':'#21838a',low=seed%2?'#145064':'#17546a';
-    b.rod([x,y-.144*h,z],[x,y+.53*h,z],.038*h,'#88574d',.018*h,6,true);
-    // Eased snow caps bulge over the edge of darker branches.
+    const r=random(seed*83+667),far=plain===2,mid=!!plain;
+    const n=far?9:mid?14:Batch.lite?18:22,layers=far?3:mid?4:4+(seed%3===0?1:0);
+    const hue=Math.abs(seed)%4,leaf=['#187e77','#21788e','#25908c','#247478'][hue];
+    const shade=['#12505c','#1c4765','#0d5967','#1a5366'][hue];
+    const lean=(r()-.5)*h*.113,spread=.886+.254*r(),twist=r()*3;
+    b.rod([x,y-.19*h,z],[x+.47*lean,y+.608*h,z],.048*h,'#79504a',.022*h,7,true);
+    const profile=far?
+      [[.13,-.053,shade,-.79],[1,0,leaf,.06],[.873,.145,shade,.28],[.955,.113,'#a8cae1',-.46],
+       [.96,.242,'#f1faff',.44],[.559,.532,'#e2f2ff',.582],[.04,1,'#fffbee',.82]]:
+      [[.1,-.073,shade,-.83],[.794,-.051,shade,-.53],[1,.015,leaf,.134],[.981,.089,leaf,.38],
+       [.716,.33,shade,.53],[.783,.181,'#8fb7d4',-.82],[.953,.183,'#b7d6ee',-.46],
+       [.985,.251,'#d5edff',.136],[.895,.364,'#f5fcff',.64],[.617,.491,'#edf9ff',.58],
+       [.437,.645,'#e5f3ff',.512],[.241,.883,'#f5fcff',.657],[.121,.97,'#fcffff',.749],[.012,1,'#fffdf2',.98]];
     for(let j=0;j<layers;j++){
-      const phase=r()*PI, t=j/(layers-1),y0=y+(.176+.523*t)*h,rad=h*(.226-.104*t)*(.96+.089*r()),dy=(j===layers-1?.32:.421)*h;
-      const rows=plain===2?[
-        [1,0,high,.21],[.921,.132,low,.29],[.89,.147,'#d8eaff',.55],[.016,1,'#fff9ff',.54]
-      ]:plain?[
-        [.17,-.049,low,-.54],[1,0,high,.18],[.902,.134,low,.27],[.91,.15,'#bedcf4',.38],[.834,.234,'#f4faff',.47],[.027,1,'#fff9ff',.64]
-      ]:[
-        [.104,-.082,low,-.81],[.847,-.058,low,-.5],[.99,-.013,high,.19],[.982,.056,high,.45],
-        [.746,.234,low,.46],[.872,.109,'#9ec5e3',-.43],[.925,.157,'#d1e8fb',.048],
-        [.902,.229,'#e8f8ff',.59],[.581,.485,'#edf9ff',.65],[.233,.849,'#f4faff',.49],[.102,.97,'#fffef3',.68],[.002,1,'#fffef3',.97]
-      ];
-      const stations=[];
-      for(let i=0;i<n;i++){
-        const u=2*PI*i/n,base=Math.sin(5*u+phase)+.48*Math.sin(3*u+.91*phase)+.31*Math.sin(8*u-phase);
-        stations.push([Math.cos(u),Math.sin(u),base,1+base*.032+.023*r()]);
+      const phase=r()*PI*2,t=j/(layers-1),top=j===layers-1,base=y+(.158+.513*t)*h;
+      const rad=h*(.222-.118*t)*spread*(.927+.146*r()),dy=(top?.354:.392)*h;
+      const count=far?4:5+(j%2);
+      const outline=[];
+      for(let k=0;k<n;k++){
+        const u=PI*2*k/n+twist;
+        const curl=.54*Math.cos(count*u+phase)+.31*Math.sin(u*3+phase*.72)+.156*Math.cos(7*u);
+        outline.push([Math.cos(u),Math.sin(u),curl,1+.164*curl+.039*r()]);
       }
-      let off=b.p.length/3;
-      for(let k=0;k<rows.length;k++){
-        let [w,d,c,f]=rows[k];let nr=Math.sqrt(Math.max(0,1-f*f));
-        for(let a=0;a<n;a++){
-          const [u,v,fleck,stretch]=stations[a],radial=w*stretch;
-          const drop=(.088*fleck-.018)*Math.min(1,w*w+.064);
-          b.pt([x+u*radial*rad,y0+(d-drop)*dy,z+v*radial*rad],[u*nr,f,v*nr],c);
-          if(k>0){
-            const m=off+(k-1)*n+a,l=off+(k-1)*n+(a+1)%n;
-            b.i.push(m,m+n,l,l,m+n,l+n);
+      const off=b.p.length/3;
+      for(let l=0;l<profile.length;l++){
+        const [w,d,c,f]=profile[l],nr=Math.sqrt(1-f*f);
+        for(let k=0;k<n;k++){
+          const [u,v,curl,stretch]=outline[k];
+          const width=w*(1+(stretch-1)*Math.sqrt(w));
+          const drop=curl*(.127*w*w+.024*w)+.014*Math.sin(3*phase+u*5)*w;
+          const bend=lean*(.12+t*.741+.25*d);
+          const col=A.rgb(c),ao=1-(l>4?.058:.104)*(1-curl)*w;
+          b.pt([x+bend+u*width*rad,base+(d-drop)*dy,z+v*width*rad+lean*.16*t],
+            [u*nr,f,v*nr],[col[0]*ao,col[1]*(.38+.62*ao),col[2]*(.67+.33*ao)]);
+          if(l){
+            const a=off+(l-1)*n+k,q=off+(l-1)*n+(k+1)%n;
+            b.i.push(a,a+n,q,q,a+n,q+n);
           }
         }
       }
-    }
-    if(!plain){
-      const rad=h*.193;
-      for(let i=-1;i<=1;i++){
-        b.oval(x+i*rad*.44,y+.038*h,z+.056*h*i,.109*h,.061*h,.112*h,i?'#daeaf9':snow,0,0,0,8);
+      if(!mid&&j<3){
+        for(let k=0;k<4;k++){
+          const az=phase+PI*.5*k,dx=Math.cos(az),dz=Math.sin(az);
+          const p=[x+lean*t+.698*dx*rad,base+.136*dy,z+dz*rad*.74];
+          const q=[x+lean*t+dx*rad*1.028,base-.026*dy,z+dz*rad*1.035];
+          b.rod(p,q,rad*.145,leaf,rad*.022,6,true);
+          b.oval(q[0]-.083*rad*dx,q[1]+.14*rad,q[2]-.083*rad*dz,.156*rad,.086*rad,.14*rad,snow,.115,az,.112,7);
+        }
       }
+    }
+    if(!mid){
+      const rad=h*.193;
+      for(let i=-1;i<=1;i++)
+        b.oval(x+i*rad*.639,y+.023*h,z+.029*h*i,.13*h,.063*h,.123*h,i?'#d9ecff':snow,0,0,0,8);
     }
   }
   function rock(b,x,y,z,size,id){
     for(const [c,...p] of Stones[id%Stones.length]){
       let v=p.map(([i,j,k])=>[x+i*size,y+j*size,z+k*size]);
       b.face(v[0],v[1],v[2],c,v[3]);
+    }
+    const r=random(35171+id*13);
+    for(let k=0;k<5;k++){
+      const theta=k*1.257+id,dx=Math.sin(theta),dz=Math.cos(theta);
+      const a=.124+.224*r();
+      b.oval(x+dx*size*1.129,y+size*.048,z+dz*size*1.038,size*a*1.137,size*a*.741,size*a,
+        k%2?'#435980':'#5978a2',.197,theta,-.196,6);
+      b.oval(x+dx*size*1.124,y+size*(.068+a*.477),z+dz*size*1.033,size*a,size*a*.376,size*a*.879,
+        '#d3e9f9',0,theta,.081,7);
     }
   }
   function cabin(b,x,y,z,h,c='#ca3d2d'){
@@ -79,6 +103,30 @@ const Props = ((A,R)=>{
     block(0,.824,.581,.11,.108,.023,gold);
     block(.378,1.094,-.227,.149,.489,.187,'#754542');
     block(.378,1.335,-.227,.182,.085,.212,'#f7fbff');
+    // Alpine bargeboards, shutters and a little timber balcony.
+    for(const s of side){
+      block(s*.363,.895,.69,.923,.05,.055,'#65303b',0,-s*.574);
+      block(s*.363,.94,.715,.924,.019,.034,'#ffc468',0,-s*.574);
+      for(let k=0;k<6;k++){
+        const u=.125*k+.054,t=1.134-u*.653;
+        block(u*s,t,.657,.048,.091,.189,trim,0,-s*.574);
+        b.oval(x+u*h*s,y+(t+.107)*h,z+.662*h,.102*h,.059*h,.088*h,'#eefaff',0,0,-s*.4,7);
+        if(k%2===0)b.rod([x+u*h*s,y+(t-.012)*h,z+.7*h],[x+u*h*s,y+(t-.131+.046*hash(k))*h,z+.7*h],.014*h,'#b7eeff',.002*h,5,true);
+      }
+      for(const dir of side){
+        block(s*.314+dir*.166,.435,.615,.053,.279,.04,c);
+        block(s*.314+dir*.166,.501,.641,.054,.025,.017,'#f6af64');
+      }
+      block(s*.313,.322,.638,.29,.037,.107,'#fffbec');
+      block(s*.279,.474,.604,.087,.093,.018,'#fff29c');
+      block(s*.313,.211,.744,.478,.056,.258,'#8a4541');
+      for(let k=-2;k<=2;k++)block(s*.315+k*.098,.269,.836,.023,.108,.03,trim);
+      block(s*.319,.333,.83,.519,.022,.049,'#ffeddf');
+      for(let k=-1;k<=1;k++)block(s*.625,.274,.308*k,.145,.042,.263,'#d8f0fc');
+    }
+    block(0,.044,.679,.289,.047,.184,'#c2e3f6');
+    b.ring(x,y+.827*h,z+.585*h,.093*h,.021*h,trim,0,0,0,12);
+    b.oval(x+.045*h,y+.338*h,z+.635*h,.014*h,.014*h,.015*h,gold,0,0,0,6);
   }
   function gondola(){
     const t=group(null,'Cable car'),b=new Batch();
@@ -98,6 +146,16 @@ const Props = ((A,R)=>{
     }
     b.rod([0,1.514,0],[0,2.248,0],.071,ink);
     b.rod([-.371,2.242,0],[.371,2.242,0],.092,ink);
+    for(const s of side){
+      b.box(.526*s,.418,.952,.762,.509,.044,'#28668d',0,0,0,.019);
+      for(const j of [0,1])b.box((.494+j*.142)*s,.418,.983,j?.05:.087,.476,.027,j?'#85c9e4':'#56aadc',0,0,-.38);
+      b.box(s*.98,-.46,.466,.107,.274,.56,'#ae2331',0,0,0,.042);
+      b.box(.574*s,-.803,.9,.307,.086,.06,'#ffda50',0,0,0,.026);
+      b.rod([s*.856,1.036,.33],[s*.856,1.076,.33],.078,navy);
+      b.rod([s*.856,1.062,.33],[s*.856,1.139,.33],.054,'#ffecd6');
+    }
+    b.oval(0,-.559,.916,.188,.188,.038,'#fff5b8');
+    star(b,0,-.557,.965,.156,'#ed4524');
     b.bake(t,'Car');return t;
   }
   function flag(b,x,y,z,sign,style,scale=1){
@@ -127,6 +185,13 @@ const Props = ((A,R)=>{
     }
     b.face([-x,0,z],[x,0,z],[x,h,0],'#12b9c9',[-x,h,0]);
     b.box(0,h-.084,0,4.827,.171,.115,white);
+    for(let k=1;k<15;k++){
+      const u=k*z/15;
+      for(const s of side){
+        b.box(s*1.86,h-u*h/z+.031,u,.35,.023,.063,k%3?'#42e9e4':'#eeffff',.217,0,s*.025);
+        if(k%2)b.box(s*2.398,(h-u*h/z)*.5-.057,u,.08,(h-u*h/z)*.68,.14,navy);
+      }
+    }
     for(let i=0;i<3;i++){
       const a=i*1.37+.44;const f=(x,z)=>[x,h-z*(h/z0)+.045,z],z0=z;
       for(let s of side)b.face(f(0,a),f(s*1.356,a+.79),f(s*1.356,a+1.284),i===2?'#e8fbfa':'#ffe44b',f(0,a+.52));
@@ -143,8 +208,17 @@ const Props = ((A,R)=>{
       b.box(s*2.473,4.469,0,2.087,.67,.61,'#028f92',0,0,-s*.53);
       b.rod([3.06*s,3.88,0],[3.06*s,5.649,0],.062,navy);
       b.face([s*3.06,5.579,0],[s*4.303,5.22,.28],[s*3.06,4.872,0],gold);
+      for(const j of [1.24,3.098,3.562]){
+        b.rod([s*3.103,j,0],[s*3.103,j+.114,0],.402,navy,.397,8);
+        b.rod([s*3.103,j+.113,0],[s*3.103,j+.171,0],.392,'#fffdda',.387,8);
+      }
+      b.oval(s*3.106,.094,.14,.736,.296,.611,'#d6f1fc',0,0,0,9);
+      b.oval(s*3.051,5.676,0,.143,.167,.137,'#fff3a6');
+      b.oval(s*2.424,4.719,.235,.562,.11,.186,white,0,0,-s*.47,10);
     }
     b.box(0,4.912,0,4.44,.758,.671,'#066276',0,0,0,.152);
+    b.box(0,5.316,0,4.529,.173,.702,'#e4fdff',0,0,0,.084);
+    for(const s of side)for(let j=0;j<4;j++)b.oval(s*(1.148+j*.239),4.944,.363,.071,.071,.04,j%2?mint:'#fff5ac',0,0,0,8);
     for(let i=-1;i<=1;i++)for(let s of side)b.box(i*1.105+s*.18,4.94,.355,.453,.134,.061,'#ffed6c',0,0,-s*.515);
     return b.bake(null,'Slalom gate');
   }
@@ -158,6 +232,15 @@ const Props = ((A,R)=>{
     if(k==='log'){
       b.rod([-2.618,.397,0],[2.618,.397,0],.502,'#87402b',.456,10,true);
       b.rod([-2.499,.646,0],[2.39,.645,0],.325,snow,.302,9,true);
+      for(let j=0;j<10;j++){
+        const x=-2.16+.464*j,u=.411+.193*hash(j);
+        b.oval(x,.754,.009,u,.224+.19*hash(j+51),.414,white,0,0,.083*Math.sin(j),10);
+        b.box(x,.309,.484,.198+.151*hash(j+3),.057,.031,j%2?'#b66439':'#692f35',0,0,.174*Math.cos(j));
+      }
+      b.rod([.728,.692,0],[1.021,1.209,.253],.145,'#915137',.091,8);
+      b.oval(1.012,1.216,.257,.123,.079,.107,snow);
+      b.ring(-.54,.418,.48,.113,.024,'#572b35',0,0,0,12);
+      b.ring(-.54,.418,.481,.059,.014,'#e08649',0,0,0,12);
       for(const s of side){
         b.rod([s*2.614,.395,0],[s*2.63,.395,0],.357,'#e19b51');
         b.rod([s*2.624,.395,0],[s*2.645,.395,0],.233,'#a65f36');

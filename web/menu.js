@@ -121,15 +121,18 @@ const Cover=((A,P,C,L,R)=>{
       if(focus>=0){
         this.subject.visible=this.buddy.visible=this.petShadow.visible=false;
         if(!this.items[focus]){
-          this.items[focus]=Guests.skier(focus-6,false,true);
+          this.items[focus]=focus>=17?C.make(Almanac.mountAt(focus)):Guests.skier(focus-6,false,true);
           this.turntable.add(this.items[focus]);
         }
         this.items.forEach((m,i)=>{
           m.visible=focus===i;
           if(m.visible){
             m.rotation.set(0,(i>=6?2.906:2.79)+turn+.112*Math.sin(.83*t),0);
-            m.position.set(0,.064,0);m.scale.setScalar(m.guest?2.476/m.guest.H:[.815,1.186,.837,.611,.94,.91,.815,.91,.815][i]);
-            if(i===0||i>=6)Guests.move(m,t,0,0,false);else C.animate(m,t,0,0,true);
+            m.position.set(0,.064,i===18?1.053:0);
+            if(i===22){m.rotation.x=-.96;m.rotation.y=3.14+turn+.081*Math.sin(t);m.position.y=1.39}
+            if([3,23,24].includes(i)){m.position.y=.658+.104*Math.sin(4*t);m.rotation.x=-.124}
+            m.scale.setScalar(m.guest?2.476/m.guest.H:i>=17?[1.012,.678,1.083,.835,1.25,.794,.681,.871,1.34,1.061,1.35][i-17]:[.815,1.186,.837,.611,.94,.91,.815,.91,.815][i]);
+            if(i===0||Almanac.mountAt(i)<0)Guests.move(m,t,0,0,false);else C.animate(m,t,0,0,true);
           }
         });
         this.turntable.position.set(0,portrait?1.256:(innerHeight<570?1.204:1.117),.12);

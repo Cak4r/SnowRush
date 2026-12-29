@@ -30,9 +30,9 @@ const Powder=((A,R)=>{
       super(cam,224);const r=random(7155);
       this.motes=Array.from({length:this.n},()=>[r(),r(),r(),r(),r(),r()]);
     }
-    draw(t,cam,play,speed,storm,px){
+    draw(t,cam,play,speed,storm,px,shelter=0,tier=2){
       this.points.material.uniforms.px.value=px;
-      const f=Math.tan(cam.fov*Math.PI/360),n=play?131+Math.floor(storm*90):88;
+      const f=Math.tan(cam.fov*Math.PI/360),n=play?Math.floor(([62,94,126,154][tier]+storm*68)*(1-.934*shelter)):88;
       this.points.geometry.setDrawRange(0,n);
       for(let i=0;i<n;i++){
         const [a,b,c,d,e,g]=this.motes[i];
@@ -70,7 +70,7 @@ const Powder=((A,R)=>{
         const sign=r()>.5?1:-1;
         const fire=game.power>0&&(game.mount===5||game.mount===4);
         if(game.onGround||boost){
-          const c=boost?(fire?(r()<.43?'#ffeb68':'#ff7920'):r()<.6?'#33edfc':'#fff87a'):r()<.82?'#ffffff':'#caeeff';
+          const c=boost?(r()<.43?'#fffad6':['#fafbff','#ffcd31','#ff6234','#19d8ff'][game.flame]):r()<.82?'#ffffff':'#caeeff';
           this.add(x+sign*(.21+r()*.144),y+.097+(game.mount?.13:0),z+r()*.535+.262,sign*r()*2.1-game.vx*.21,.662+r()*2.64,r()*1.51,.035+r()*(fire?.263:.137),c,.187+r()*(fire?.47:.31));
         }
       }

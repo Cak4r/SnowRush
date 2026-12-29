@@ -86,6 +86,7 @@ class SnowDisplay{
     const now=performance.now();
     const repeated=now-this.lastFault<60000;
     const explicit=reason==='switch';
+    this.requestedQuality=explicit?this.ctrl.quality():'low';
     if(!explicit)this.lastFault=now;
     this.blocked=true;this.awaitNative=reason==='context'&&!repeated;
     const id=++this.token;
@@ -109,7 +110,7 @@ class SnowDisplay{
       const before=document.getElementById('game');
       const c=document.createElement('canvas');c.id='game';c.setAttribute('aria-label',before.getAttribute('aria-label'));
       c.width=c.height=1;
-      stage=compat?new SnowCompat(c):new SnowView(c,'low');
+      stage=compat?new SnowCompat(c):new SnowView(c,this.requestedQuality||'low');
       if(this.ctrl.inPlay())stage.start();
       this.ctrl.draw(stage,0);
       if(!stage.healthy())throw Error('No usable drawing surface');

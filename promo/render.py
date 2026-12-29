@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse,unquote
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
-work=root/'build/promo'
+work=root/'build/promo-v2'
 work.mkdir(parents=True,exist_ok=True)
 scripts=Path(os.getenv('CINETIC_SCRIPTS',str(Path.home()/'.codex/skills/cinetic-studio/scripts')))
 sys.path.insert(0,str(scripts))
@@ -55,7 +55,7 @@ def story(p,filename,fps,width,low=0,hi=None,cache=False):
         return 2 if 13.13<t<14.988 or 24.76<t<25.38 else 1
     st.render(scene,filename,30,width=width,height=width*9//16,fps=fps,start=low,stop=hi,threads=3,crf=15 if width>1024 else 17,
         cuts=[round(v*fps/60) for v in p.cuts],
-        samples=exposure if width>=1500 else 1,shutter=.42,cache=work/'parts' if cache else None,chunk=120,inputs=files,revision='Snow Rush · launch · '+str(width))
+        samples=exposure if width>=1500 else 1,shutter=.42,cache=work/'parts' if cache else None,chunk=120,inputs=files,revision='Snow Rush · ice pass 2 · '+str(width))
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--width',type=int,default=960)

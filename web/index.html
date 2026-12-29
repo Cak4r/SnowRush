@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="app.webmanifest">
   <link rel="stylesheet" href="ice.css">
+  <link rel="stylesheet" href="season.css">
 </head>
 <body>
   <canvas id="game" aria-label="雪线狂飙 3D 滑雪场"></canvas>
@@ -44,7 +45,12 @@
         </div>
       </div>
     </section>
-    <button class="homecam badge" data-do="camera" aria-label="切换出发视角"><i data-icon="camera"></i><span class="view-label">第三人称</span><kbd class="desk">C</kbd></button>
+    <div id="camp">
+      <button data-do="routes"><i data-icon="mountain"></i><span id="startRoute"></span></button>
+      <button data-do="tasks"><i data-icon="flag"></i><span>挑战</span><b id="seasonStars"></b></button>
+      <button data-do="shop"><i data-icon="crew"></i>雪具屋</button>
+      <button class="homecam badge" data-do="camera" aria-label="切换出发视角"><i data-icon="camera"></i><span class="view-label">第三人称</span><kbd class="desk">C</kbd></button>
+    </div>
   </main>
   <div id="hud" class="layer" hidden>
     <div id="warning"></div><div id="rushfx"></div>
@@ -67,7 +73,21 @@
       <b id="degrees">0°</b><span id="landing">落地</span>
     </div>
     <div id="callout" role="status" hidden><strong id="shout"></strong><span id="detail"></span></div>
-    <div id="rideBar"><span id="rideName"></span><span id="armor"></span></div>
+    <div id="crewInfo">
+      <div id="rideBar"><span id="rideName"></span><span id="armor"></span></div>
+      <div id="crewRow" hidden></div>
+      <div id="flameBar" hidden><i data-icon="bolt"></i><span id="flameLabel"></span><div><b></b></div></div>
+    </div>
+    <div id="tally"><div class="sum"><b class="num" id="runScore">0</b><strong id="multiplier">×1</strong></div><div id="chain"><b></b></div>
+      <div id="pointLabel" hidden><span id="playName"></span> <strong id="playValue"></strong></div>
+    </div>
+    <div id="fieldInfo" hidden></div>
+    <div id="eventStrip" hidden></div>
+    <div id="iceVignette" hidden></div>
+    <div id="tapIntro" hidden aria-hidden="true">
+      <span><i></i>点左侧向左</span>
+      <span><i></i>点右侧向右</span>
+    </div>
     <div class="footer">
       <div class="steer-zone touch" id="stick">
         <div class="pad"><i data-icon="prev"></i><i data-icon="next"></i><div id="thumb"></div></div>
@@ -78,6 +98,7 @@
         <div class="charge"><div><span id="skillName">疾驰</span> <kbd class="desk">E</kbd></div><div class="meter"><div id="energy"></div></div></div>
       </div>
       <button class="touch" id="jump" aria-label="跳跃，长按后空翻"><i data-icon="jump"></i><span>跳跃</span></button>
+      <button id="dive" hidden aria-label="俯冲或结束带飞">俯冲 <kbd class="desk">S</kbd></button>
       <div class="desk keytips" id="keytips">
         <span><kbd>A</kbd><kbd>D</kbd> 转向</span>
         <span><kbd>空格</kbd> 跳跃 · 长按翻转</span>
@@ -134,8 +155,10 @@
   </div>
   <noscript>请在支持 WebGL 的浏览器中启用 JavaScript 以运行游戏。</noscript>
   <script src="vendor/three.min.js"></script>
+  <script src="almanac.js"></script>
   <script src="sim.js"></script>
   <script src="forms.js"></script>
+  <script src="partners.js"></script>
   <script src="rides.js"></script>
   <script src="cast.js"></script>
   <script src="enamel.js"></script>
@@ -143,14 +166,20 @@
   <script src="portraits.js"></script>
   <script src="rocks.js"></script>
   <script src="props.js"></script>
+  <script src="glacier.js"></script>
+  <script src="vista.js"></script>
+  <script src="piste.js"></script>
   <script src="alpine.js"></script>
   <script src="menu.js"></script>
   <script src="effects.js"></script>
+  <script src="caravan.js"></script>
   <script src="view.js"></script>
   <script src="compat_art.js"></script>
   <script src="compat.js"></script>
   <script src="display.js"></script>
   <script src="icons.js"></script>
+  <script src="season.js"></script>
+  <audio id="music" src="powder.mp3" loop preload="none"></audio>
   <script src="sound.js"></script>
   <script src="game.js"></script>
 </body>

@@ -7,6 +7,8 @@
 ~~~sh
 python tools/build.py --qa --zip
 node tests/physics.cjs
+node tests/season.cjs
+node tests/density.cjs
 ~~~
 
 输出包括 release/SnowRush.html、release/SnowRush-Web.zip 和开发测试页 build/qa.html。测试页包含诊断接口，不用于发布。若要运行浏览器回归或重做图集，先使用 npm install 安装 package.json 内的开发依赖，并准备 Chrome。浏览器测试脚本主要针对 Windows。仅在项目根目录操作，避免把上级工作区的文件打包。
@@ -32,8 +34,25 @@ node tests/physics.cjs
 
 
 
-## 1.1.1 画面恢复与测试
+## 画面恢复与测试
 
 web/display.js 在绘制中断期间冻结游戏，验证重绘结果后才允许继续。web/compat.js 是 Canvas 2D 兼容渲染器。它与 3D 版本共享物理模拟，使用 web/compat_art.js 中从本项目模型生成的视图。更新模型后用 node tools/compat_art.cjs 重建。3D 运行期间不会解码整套兼容图。
 
 运行 python tools/build.py --qa 后，node tests/render-recovery.cjs 测试丢失、恢复、空白帧、禁用 WebGL、移动触屏和设置页。node tests/long-course.cjs 持续驱动游戏并检查绘制、镜头及场景资源数量。node tests/white-baseline.cjs 用于回溯旧问题，需先将 1.1.0 的 HTML 副本放到 build/white/old.html，旧版不随源码包分发。
+
+## 2.0 游戏模块与复测
+
+- 查看 [跨电脑交接](HANDOFF.md) 了解运行入口、存档、数值、抽样口径与签名迁移。日常预览直接修改 web/ 后执行 python tools/build.py --qa --zip，打开 release/SnowRush.html。
+- web/almanac.js 是角色与伙伴表、地图、任务、商店和结算。web/sim.js 中的 Encounters 按种子安排相遇。调整权重后执行 npm test、npm run test:balance。后者会生成 1,600 条路线和三个各 220 局的固定输入样本。
+- web/glacier.js 生成贴坡晶洞与灯光，web/vista.js、piste.js 和 alpine.js 生成分区装饰、路标、地表与天空。web/view.js 负责画质、镜头和复用模型。web/season.js、season.css 和 game.js 管理交互、手势和提示。
+- npm run test:browser 验证正式单页、触屏、装备、画面中断与长距离绘制。npm run test:quality 比较五个画质选项在电脑、触屏竖屏和横屏下的模型复杂度与镜头、队伍、积分状态。node tests/art-pass.cjs high tour map3 可以定点查看竹海。可选参数包括 phone、wide、quick 和 map0 到 map6。
+- 部分浏览器脚本使用 Google Chrome 的已安装通道。Windows 主机有可用 D3D11 时，可在 PowerShell 执行 $env:SNOW_GPU='1'。共用截图工具默认使用软件图形后端。需要测试 WebKit 或 Edge 时，额外安装 Python Playwright 及匹配的浏览器，配置 PLAYWRIGHT_BROWSERS_PATH 后执行 python tests/compat.py webkit 或 python tests/compat.py edge。
+- 修改建模脚本后，在项目根目录依次运行 node tools/meshes.cjs、带 bpy 4.5 的 Python 执行 tools/models.py、node tools/portraits.cjs 和 node tools/compat_art.cjs。模型工程有 39 个集合，头像 28 张，兼容视图 80 张。只调整规则无需重烘焙。
+- 新版宣传片的重建方法见 promo/README.md。游戏源包专注可玩版本，宣传片用单独的工程包。发布前检查文件清单，严禁把签名材料、原始下载和个人资料压入发布包。
+
+### 复现 v2.0.0 下载内容
+
+1. 先按前文重建 HTML、Web ZIP、APK 和 Windows 启动器。再运行 python tools/package.py。它会确认网页包与 web/ 一致，两个平台入口中嵌入的是同一份单页，并检查归档可读性。
+2. 在完整仓库中按 promo/README.md 输出宣传片，命名为 release/SnowRush-Trailer-v2.mp4，再运行 python tools/film_package.py。它会检查成片时长、帧数、音轨及打包工程。宣传片源包已附最终混音。
+3. 试玩实录独立采集。tests/record_convoy.py 仅供独立测试机 SnowPixel，需先用 adb 确认前台为项目应用、横屏 1170 × 540、出发地为晴空雪谷。录像保存在 build/demo3，发布时选用审核通过的 SnowRush-IcePass.webm。随机局不会逐帧相同。
+4. 执行 python tools/release_files.py，按清单校验并生成 release/SHA256SUMS.txt。上传本版列出的文件和清单，旧版临时附件不属于该清单。不要把整个工作目录直接上传。

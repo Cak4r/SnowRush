@@ -11,6 +11,13 @@ const Cine=(()=>{
   const run=group(scene,'Piste');
   const slopes=new Alps.Slopes(run),storm=new Powder.Storm(run);
   const cast=group(run,'Action');
+  const convoy=group(cast,'Riding together'),crewSeats=new Caravan.Gear(convoy);
+  const ice=Glacier.make(2),bridge={s:54,x:0,length:31};
+  ice.bend(bridge);ice.position.set(center(bridge.s),surface(bridge.s,0),-bridge.s);run.add(ice);
+  for(const [s,x] of [[64,2.67],[76,-2.82]]){
+    const teeth=Glacier.icicles();
+    teeth.position.set(center(s)-center(bridge.s)+x,surface(s,x)-surface(bridge.s,0),bridge.s-s);ice.add(teeth);
+  }
   const people=Array.from({length:Guests.count},(_,i)=>Guests.skier(i));
   const mounted=Array.from({length:Guests.count},(_,i)=>Guests.skier(i,true));
   const rides=[null,...[1,2,3,4,5].map(Crew.make)];
@@ -50,6 +57,7 @@ const Cine=(()=>{
     }));
   }
   function clear(){
+    convoy.visible=ice.visible=false;Forms.shaders.pass0.value.set(-600,0,0,0);Forms.shaders.shelter.value=0;
     for(const o of artistCache)o.removeFromParent();
     for(const a of Object.values(pool))for(const m of a)m.visible=false;
     gloves.visible=feet.visible=false;
@@ -73,7 +81,7 @@ const Cine=(()=>{
     }
     m.rotation.set(pitch(at),-heading(at),0,'YXZ');m.scale.setScalar(dim);
     if(type==='coin'){m.rotation.set(.06,PI-t*3.58-at*.03,.051)}
-    if(type==='peng'){m.rotation.y+=PI-.56;Crew.animate(m,t,0,0,true)}
+    if(type==='peng'){m.rotation.y+=.33*Math.sin(t*4.2);Crew.animate(m,t,0,0,false)}
     return m;
   }
   function lineOfMoney(start,step,n,x,t,s0,h=1.13){
@@ -133,6 +141,14 @@ const Cine=(()=>{
     cast.position.set(cx,hy+pivot,z);
     cast.rotation.set(pitch(d)+spin+tilt,-heading(d)+yaw-lean*.192,bank-lean*.151,'YXZ');
     rider(skin,ride,t,lean,clamp(h*.758,0,1),pose,first,power);
+    if(ride===4){
+      convoy.visible=true;convoy.position.y=0;
+      crewSeats.draw({mount:4,team:[2,1],seatHeight:lift,s:d,lean},t,false);
+    }
+    if(o.glacier){
+      ice.visible=true;Forms.shaders.pass0.value.set(bridge.s,0,bridge.length,1);
+      Forms.shaders.shelter.value=clamp((d-53)/5,0,1)*clamp((88-d)/6,0,1);
+    }
     for(const child of cast.children)child.position.y-=pivot;
     shadow.visible=true;shadow.position.set(cx,cy+.017,z);shadow.scale.setScalar((ride?1.122:.893)/(1+h*.179));
     shadow.rotation.set(pitch(d),-heading(d)-lean*.263,.018*Math.sin(.034*d),'YXZ');

@@ -41,7 +41,7 @@ const Guests=((A,R)=>{
       ].join('\n'),
       fragmentShader:[
         'varying vec3 col;varying vec3 n;varying vec3 viewDir;varying vec2 coord;varying float dist;',
-        'uniform vec3 tint,sun,warm;uniform sampler2D tex;uniform float opacity,unlit;',
+        'uniform vec3 tint,sun,warm;uniform sampler2D tex;uniform float opacity,unlit,shelter;',
         knight?Enamel:'',
         'void main(){vec4 t=texture2D(tex,coord);',
         unlit===2?'t=vec4(1.,1.,1.,t.r);':'',
@@ -53,6 +53,7 @@ const Guests=((A,R)=>{
         'float rim=pow(clamp(1.-dot(N,eye),0.,1.),3.8);',
         'float spec=pow(max(0.,dot(N,normalize(eye+sun))),29.)*.073;',
         'vec3 rgb=c*mix(diff,vec3(1.02),unlit*.68)+vec3(spec*(1.-.82*unlit))+rim*(.067+.104*lit);',
+        'rgb=mix(rgb,rgb*vec3(.744,.897,1.)+rim*vec3(.1,.27,.36),shelter);',
         'rgb-=max(vec3(0.),rgb-.89)*.39;gl_FragColor=vec4(min(vec3(1.),rgb*mix(vec3(1.),tint,.61)),t.a*opacity);}'
       ].join('\n')
     });

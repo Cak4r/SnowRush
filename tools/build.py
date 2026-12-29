@@ -12,14 +12,16 @@ def write(p,s):
     p.parent.mkdir(exist_ok=True,parents=True)
     p.write_text(s,encoding='utf-8')
 def data(filename):
-    kind='svg+xml' if filename.endswith('.svg') else 'png'
-    return 'data:image/'+kind+';base64,'+base64.b64encode((web/filename).read_bytes()).decode('ascii')
+    kind='image/svg+xml' if filename.endswith('.svg') else 'audio/mpeg' if filename.endswith('.mp3') else 'image/png'
+    return 'data:'+kind+';base64,'+base64.b64encode((web/filename).read_bytes()).decode('ascii')
 def bundle(test=False):
     page=read(web/'index.html')
     page=re.sub(r'\s*<link rel="(?:apple-touch-icon|manifest)".*?>','',page)
     page=page.replace('href="icon.png"','href="'+data('icon192.png')+'"')
     page=page.replace('src="logo.svg"','src="'+data('logo.svg')+'"')
     page=page.replace('<link rel="stylesheet" href="ice.css">','<style>\n'+read(web/'ice.css')+'\n</style>')
+    page=page.replace('<link rel="stylesheet" href="season.css">','<style>\n'+read(web/'season.css')+'\n</style>')
+    page=page.replace('src="powder.mp3"','src="'+data('powder.mp3')+'"')
     def inline(match):
         file=match[1]
         js=read(web/file)

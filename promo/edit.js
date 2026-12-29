@@ -62,7 +62,7 @@
     if(t<3.7){
       const d=15.7+21*a;
       drawCourse({t,d,skin:0,lean:-.279+.59*u,eye:[.98-1.141*u,3.23+1.108*u,4.751+1.724*u],target:[-.659,1.779,-4.2],fov:64-5*u,
-        props:(d,t)=>{lineOfMoney(22,5,5,.24,t,d);scenery('peng',49,1.64*(1-.48*u),.119,t,1.784);scenery('rock',32,6,0,t);scenery('log',55,-5.86,0,t)},
+        props:(d,t)=>{lineOfMoney(22,5,5,.24,t,d);scenery('peng',39+7.113*a,1.64*(1-.69*u),.119,t,1.451);scenery('rock',32,6,0,t);scenery('log',55,-5.86,0,t)},
         roll:.063*Math.cos(a*2.7)});
       speed(t,.198+.191*u);
       phrase('前面那只…',t,2.243,3.458,476,315,103,'那只',-.084);
@@ -154,7 +154,7 @@
     const shift=ease(t,10.501,10.852);
     const cam=[.333-.657*u,4.284-shift*2.157,6.089-shift*5.611];
     drawCourse({t,d,x:0,first,skin:3,lean:-.068*Math.sin(t*3.3),eye:first?[0,1.744,.088]:cam,target:first?[.9,-.84,-13.1]:[.61,1.601,-3-6*shift],fov:first?75:57+15*shift,roll:.013*Math.sin(t*4.931),
-      props:(d,t)=>{lineOfMoney(42,5.4,8,0,t,d);scenery('rock',68,-5.92,0,t);scenery('log',80,5.85,0,t);scenery('ramp',95,0,0,t,1.284);scenery('gate',136,0,0,t)}});
+      glacier:true,props:(d,t)=>{lineOfMoney(42,5.4,8,0,t,d);scenery('ramp',95,0,0,t,1.284);scenery('gate',136,0,0,t)}});
     const firstTime=ease(t,10.54,11.069),fade=out(t,9.736,10.011)*(1-ease(t,12.098,12.394));
     paint(459,272,fade,-.058,()=>{
       c.transform(1,0,-.118,1,0,0);
@@ -231,11 +231,11 @@
     const d=(first?929.42:1843.11)+u*41.644;
     drawCourse({t,d,skin:first?5:4,ride:first?4:5,lean:.182*Math.cos(t*6.31),power:true,
       h:first?.113*u:.986+1.018*Math.sin(u*PI),season:first?962:1821,
-      eye:first?[4.113-1.833*u,1.871+.89*u,-4.821-u]:[-2.849+1.872*u,2.334-.798*u,-5.509-.383*u],
+      eye:first?[5.821-.717*u,2.31+.82*u,-3.336+1.61*u]:[-2.849+1.872*u,2.334-.798*u,-5.509-.383*u],
       target:first?[1.149,1.4,.1]:[1.849,1.789,.244],roll:first?.088-.085*u:-.04-.041*u,
       fov:first?51:56,props:(d,t)=>{lineOfMoney(d+8,6,3,0,t,d);}});
     speed(t,first?.344:.251);drift(t,.825,2.73);
-    if(first)phrase('从晚霞',t,18.762,19.996,381,325,134,'晚霞',-.113);
+    if(first)phrase('一起上车',t,18.762,19.996,391,287,122,'上车',-.113);
     else phrase('追到极光',t,20.205,21.5,441,338,129,'极光',-.072);
     wipe(t,18.7,.32,true,yellow);wipe(t,20.2,.243,false,'#fe8474');
     powder(t,21.7,.517,1482,1009);

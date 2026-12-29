@@ -3,6 +3,7 @@
 *.webp binary
 *.blend binary
 *.m4a binary
+*.mp3 binary
 *.jpg binary
 web/vendor/* linguist-vendored
 web/cast.js -diff linguist-generated

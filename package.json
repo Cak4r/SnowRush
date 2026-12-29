@@ -1,12 +1,14 @@
 {
   "name": "snow-rush",
-  "version": "1.1.1",
+  "version": "2.0.0",
   "private": true,
   "description": "雪线狂飙 · 3D downhill skiing for desktop and mobile",
   "scripts": {
-    "test": "node tests/physics.cjs",
+    "test": "node tests/physics.cjs && node tests/season.cjs && node tests/density.cjs",
+    "test:balance": "node tests/density.cjs --full",
+    "test:quality": "python tools/build.py --qa && node tests/quality.cjs && node tests/quality.cjs touch && node tests/quality.cjs wide",
     "build": "python tools/build.py --zip",
-    "test:browser": "python tools/build.py --qa && node tests/render-recovery.cjs && node tests/long-course.cjs"
+    "test:browser": "python tools/build.py --qa && node tests/production.cjs && node tests/production.cjs touch && node tests/halves.cjs && node tests/season-ui.cjs && node tests/season-ui.cjs touch && node tests/render-recovery.cjs && node tests/long-course.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1",

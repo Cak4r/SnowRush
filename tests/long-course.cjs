@@ -1,4 +1,4 @@
-// Real renderer and simulation. Exercise streams of chunks, camera turns, costumes, a deliberately blocked lens, and a display rebuild at 3166 m.
+// Real renderer and simulation. Exercise streamed terrain, camera changes, costumes and a deliberately blocked lens at 3166 m.
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const {chromium}=require('../tools/node-deps.cjs')('playwright');
 (async()=>{

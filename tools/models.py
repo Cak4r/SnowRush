@@ -48,16 +48,32 @@ def save():
         co=bpy.data.collections.new('%02d · %s'%(i+1,m['name']))
         scene.collection.children.link(co)
         ob=rig(m,co)
-        ob.location=((-5.7,-2.6,.3,3.45,6.17,-4.85,.55,5.38)[i],(1.98 if i<5 else -1.94),0)
+        if i==19:
+            ob.location=(38,-10,0)
+            continue
+        if i>=20:
+            ob.location=(-46+((i-20)%5)*13,30+((i-20)//5)*14,0)
+            ob.rotation_quaternion=Quaternion((0,0,1),-.23)
+            continue
+        row=i//5
+        ob.location=((i%5-2)*5.85+(2.88 if row==3 else 0),6.6-row*4.52,0)
         ob.rotation_quaternion=Quaternion((0,0,1),math.pi-.36)
     for k,loc,energy,size in [('Key',(3,-6,10),1200,8),('Fill',(-6,-1,7),760,9),('Edge',(1,7,7),1270,7)]:
         li=bpy.data.lights.new(k,'AREA');li.energy=energy;li.shape='DISK';li.size=size
         ob=bpy.data.objects.new(k,li);scene.collection.objects.link(ob);ob.location=loc
         ob.rotation_euler=(-Vector(loc)).to_track_quat('-Z','Y').to_euler()
-    cam=bpy.data.cameras.new('Lineup');cam.type='ORTHO';cam.ortho_scale=17.2
+    cam=bpy.data.cameras.new('Lineup');cam.type='ORTHO';cam.ortho_scale=31.6
     ob=bpy.data.objects.new('Lineup',cam);scene.collection.objects.link(ob)
-    ob.location=(.4,-20,8);ob.rotation_euler=(Vector((0,0,1.04))-ob.location).to_track_quat('-Z','Y').to_euler()
-    scene.camera=ob;scene.render.resolution_x=2100;scene.render.resolution_y=920
+    ob.location=(.4,-26,20);ob.rotation_euler=(Vector((0,0,1.04))-ob.location).to_track_quat('-Z','Y').to_euler()
+    scene.camera=ob;scene.render.resolution_x=2100;scene.render.resolution_y=1220
+    # A second camera looks along the glacier. Keep the character lineup as the opening view.
+    cave=bpy.data.cameras.new('Ice pass');cave.lens=32
+    photo=bpy.data.objects.new('Ice pass',cave);scene.collection.objects.link(photo)
+    photo.location=(38,-28,4.25)
+    photo.rotation_euler=(Vector((38,1,3.62))-photo.location).to_track_quat('-Z','Y').to_euler()
+    for k,loc,w,color in [('Grotto daylight',(39,-18,10),1520,(.75,.91,1.)),('Frost',(38,2,3),430,(.1,.83,1.)),('Glow',(38,15,2.8),425,(.38,.64,1.))]:
+        li=bpy.data.lights.new(k,'POINT');li.energy=w;li.color=color;li.shadow_soft_size=1.2
+        lamp=bpy.data.objects.new(k,li);scene.collection.objects.link(lamp);lamp.location=loc
     world=bpy.data.worlds.new('Ice');world.color=(.32,.56,.76);scene.world=world
     bpy.context.preferences.filepaths.save_version=0
     for space in [a.spaces.active for sc in bpy.data.screens for a in sc.areas if a.type=='VIEW_3D']:

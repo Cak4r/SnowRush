@@ -53,13 +53,25 @@ class SnowAudio {
     a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(vol,t+.006);a.gain.exponentialRampToValueAtTime(.0001,t+len);
     o.connect(a);a.connect(this.master);o.start(t);o.stop(t+len+.009);
   }
-  play(k){
+  play(k,p){
     if(!this.ctx||!this.on)return;
     if(k==='coin'){this.tap(1506,1571,.117,.24);this.tap(2629,2851,.063,.154,'sine',.006)}
     else if(k==='jump'||k==='ramp'){this.whoosh(2800,.36,.41,792);this.tap(187,754,.058,.28)}
     else if(k==='flip'||k==='ready'){this.tap(626,1578,.104,.329);this.whoosh(1704,.17,.327,6191)}
     else if(k==='gate'||k==='skill'||k==='ride'){this.whoosh(580,.57,.96,8900);this.tap(228,1214,.123,.366,'triangle');this.whoosh(2426,.266,.31,960,.1)}
-    else if(k==='crash'||k==='smash'||k==='guard'||k==='end'){
+    else if(k==='fire'){this.whoosh(320,.38,.46,2400+1200*p);this.tap(165,479+60*p,.088,.34)}
+    else if(k==='line'||k==='chest'){this.tap(1630,2920,.13,.455);this.tap(2800,3069,.07,.298,'sine',.038)}
+    else if(k==='flap'||k==='rotation'||k==='leave'){this.whoosh(1417,.239,.324,3689)}
+    else if(k==='smash'){
+      const wood=p?.k==='log'||p?.k==='hut';
+      this.tap(wood?315:117,wood?62:32,.211,.202,'triangle');this.whoosh(wood?812:4105,.446,.411,511);
+      this.whoosh(2245,.185,.32,421,.071);
+    }
+    else if(k==='crack'||k==='thaw'||k==='freeze'){this.whoosh(7021,.286,.341,1099);this.tap(3346,982,.093,.23,'triangle')}
+    else if(k==='passenger'||k==='split'||k==='breakCloud'){this.tap(618,2050,.153,.328);this.tap(1044,1847,.082,.277,'sine',.1)}
+    else if(k==='rescue'){this.whoosh(316,.94,2.69,3711);this.tap(61,443,.25,1.45,'triangle')}
+    else if(k==='prone'||k==='lostSeat'||k==='guard'){this.tap(575,66,.232,.348,'triangle');this.whoosh(2142,.415,.245,351)}
+    else if(k==='crash'||k==='end'){
       this.whoosh(4400,.76,.628,166);this.tap(156,33,.337,.411,'triangle');this.whoosh(898,.47,.89,90,.089);
     }
     else if(k==='land'){this.tap(112,56,.202,.22);this.whoosh(2781,.35,.419,602)}

@@ -1,12 +1,14 @@
 from pathlib import Path
 import subprocess,zipfile,os,hashlib,json
 root=Path(__file__).resolve().parents[1]
-os.chdir(root);trailer=Path('release/SnowRush-Trailer.mp4')
-subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(trailer),'-map','0:a:0','-c:a','copy','-movflags','+faststart','promo/mix.m4a'],check=True)
+os.chdir(root);trailer=Path('release/SnowRush-Trailer-v2.mp4')
+def audio_digest(p):
+    return subprocess.check_output(['ffmpeg','-hide_banner','-v','error','-i',str(p),'-map','0:a:0','-c:a','copy','-f','hash','-hash','sha256','-'])
+assert audio_digest(trailer)==audio_digest('promo/mix.m4a'),'The same approved project mix must be present in the source and this master'
 files=[Path(n) for n in ('CREDITS.md','LICENSES.txt')]
 files+=[f for f in sorted(Path('promo').glob('*')) if f.is_file() and f.suffix in ('.html','.js','.md','.json','.py','.png','.svg','.m4a') and f.name!='timing.py']
-files+=[Path('web')/p for p in ['vendor/three.min.js','vendor/LICENSE','logo.svg','sim.js','forms.js','rides.js','cast.js','enamel.js','guests.js','rocks.js','props.js','alpine.js','menu.js','effects.js','view.js']]
-archive=Path('release/SnowRush-Trailer-Source.zip')
+files+=[Path('web')/p for p in ['vendor/three.min.js','vendor/LICENSE','logo.svg','almanac.js','sim.js','forms.js','partners.js','rides.js','cast.js','enamel.js','guests.js','rocks.js','props.js','glacier.js','vista.js','piste.js','alpine.js','menu.js','effects.js','caravan.js','view.js']]
+archive=Path('release/SnowRush-Trailer-v2-Source.zip')
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
     for p in files:z.write(p,p.as_posix())
 with zipfile.ZipFile(archive) as z:

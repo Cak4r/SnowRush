@@ -46,17 +46,30 @@ const Crew = ((A)=>{
     for(let j=0;j<8;j++)h.oval(.124*Math.sin(j*.786),.738,.117+.126*Math.cos(j*.786),.074,.103,.072,white,0,0,0,9);
     h.oval(-.236,.315,-.519,.106,.105,.054,navy,0,.385);
     star(h,-.23,.316,-.585,.083,'#ffef56');
+    for(const s of sides){
+      // A striped knitted cap, a two-layer down tail and a saddle clasp.
+      b.oval(.11*s,.599,1.006,.099,.072,.225,'#23567a',-.34,s*.226,0,12);
+      b.oval(.575*s,.444,.168,.044,.118,.114,mint,0,0,0,10);
+      b.oval(.605*s,.461,.179,.031,.071,.075,gold,0,0,0,8);
+      h.oval(.537*s,-.252,-.243,.094,.089,.051,'#ef533a',0,-s*.68,0,9);
+    }
+    for(let j=0;j<16;j++){
+      const a=j*PI/8,c=j%2?'#b2f7df':'#16ac9a';
+      h.rod([.467*Math.sin(a-.062),.504,.049+.46*Math.cos(a-.062)],
+        [.452*Math.sin(a),.547,.048+.445*Math.cos(a)],.023,c,.017,6);
+    }
     stow(g,b,h,.751,-.674,arms);
     twinkle(g.parts.head,.224,.014,-.553,.957,'blue');return g;
   }
   function yeti(){
-    const g=group(null,'Boulder'),b=new Batch(),h=new Batch(),arms=[];
+    const g=group(null,'Boulder'),b=new Batch(),h=new Batch(),arms=[],legs=[];
     b.oval(0,.991,.062,.875,.868,.774,'#c5e2ff',0,0,0,22);
     b.oval(0,.952,-.176,.732,.68,.689,white,0,0,0,22);
     b.oval(0,1.469,.194,.654,.29,.688,'#acceef');
     for(const s of sides){
-      b.oval(.447*s,.461,.129,.401,.47,.479,'#bedef9');
-      b.oval(.431*s,.264,-.146,.428,.259,.632,'#749bd2',0,0,0,18);
+      const foot=new Batch();
+      foot.oval(.027*s,-.187,.029,.401,.47,.479,'#bedef9');
+      foot.oval(.011*s,-.384,-.246,.428,.259,.632,'#749bd2',0,0,0,18);
       const arm=new Batch();
       arm.pill([0,0,0],[.22*s,-.471,-.129],.413,snow,.367);
       arm.oval(.246*s,-.772,-.297,.432,.434,.414,'#678ec6',0,0,0,18);
@@ -67,9 +80,9 @@ const Crew = ((A)=>{
       }
       for(let i=0;i<3;i++){
         arm.oval((.089+.168*i)*s,-.82,-.58,.144,.179,.126,'#81a6db',0,0,0,12);
-        b.oval(s*(.211+.226*i),.203,-.654,.135,.16,.214,'#86a8d7');
+        foot.oval(s*(-.209+.226*i),-.445,-.754,.135,.16,.214,'#86a8d7');
       }
-      arms.push(arm.bake(g,'Fist',.749*s,1.262,-.095));
+      arms.push(arm.bake(g,'Fist',.749*s,1.262,-.095));legs.push(foot.bake(g,'Snow boot',.42*s,.648,.1));
     }
     h.oval(0,.057,0,.716,.689,.658,white,0,0,0,24);
     for(let j=0;j<15;j++){
@@ -89,8 +102,17 @@ const Crew = ((A)=>{
       h.curve([[.109*s,.209,-.716],[.245*s,.259,-.674],[.349*s,.213,-.603]],.043,white);
     }
     h.oval(0,-.48,.009,.72,.178,.646,'#ff713f');
+    h.oval(0,-.574,.042,.711,.108,.631,'#d83843');
+    for(let j=0;j<16;j++){
+      const u=j*PI/8;
+      b.oval(.699*Math.sin(u),1.243+.072*Math.cos(4*u),.094+.665*Math.cos(u),.164,.244,.14,
+        j%2?snow:'#e2f5fe',-.13*Math.cos(u),u,.296,10);
+      if(j%2)h.oval(.698*Math.sin(u),-.5,.622*Math.cos(u),.047,.094,.042,'#ffe78f',0,u,-.32,8);
+    }
+    for(const s of sides)for(let i=0;i<3;i++)
+      h.oval(.621*s,.038-i*.151,.192,.189,.116,.174,'#dbf0fc',.27,s*.123,.43*s,10);
     for(let j=0;j<4;j++)h.oval(.164*(j-1.5),.546,-.324,.155,.267,.16,'#f6fdff',.484,0,(j-1.5)*.356);
-    stow(g,b,h,1.679,-.616,arms);
+    stow(g,b,h,1.679,-.616,arms);g.parts.legs=legs;
     twinkle(g.parts.head,.221,.041,-.695,.944,'blue');return g;
   }
   function eagle(){
@@ -105,6 +127,10 @@ const Crew = ((A)=>{
         a.oval(s*(.831-i*.088),.11+.021*i,-.394+i*.178,.947-i*.069,.094,.207,i%2?'#c55829':'#e88132',0,s*(-.188-i*.099),.07*s,12);
       }
       a.oval(s*.61,.193,-.156,.824,.137,.438,'#9d4928',0,.136*s,.11*s);
+      for(let k=0;k<5;k++){
+        a.oval(s*(.617-.066*k),.292,.176*k-.309,.481,.046,.122,'#e9a33d',0,-s*(.36+k*.076),.163*s,10);
+        a.oval(s*(2.163-.209*k),.138,-.548+k*.264,.289,.073,.092,'#fdcc7e',0,-s*(.158+k*.081),.089*s,9);
+      }
       arms.push(a.bake(g,'Wing',.365*s,.623,0));
       b.pill([s*.189,.387,.167],[s*.23,.169,.661],.088,'#f29923');
       for(let j=-1;j<=1;j++)b.rod([s*.23,.149,.619],[s*.239+j*.077,.091,.861],.051,navy,.01);
@@ -141,6 +167,20 @@ const Crew = ((A)=>{
     b.box(0,.744,1.459,.569,.108,.049,'#ff3920',-.07,0,0,.022);
     b.box(0,1.35,-.835,1.004,.522,.124,'#165171',.51,0,0,.055);
     b.box(0,1.559,-.713,.993,.061,.132,'#4abfe2',.51,0,0,.027);
+    // The rear cowling, metal studs and instruments are legible from the chase camera.
+    b.box(0,.368,1.501,.876,.223,.131,'#132d48',0,0,0,.063);
+    for(let k=-3;k<=3;k++){
+      b.box(k*.107,.341,1.574,.054,.149,.055,k%2?'#487390':'#2a4866',.114,0,-.279);
+      b.box(k*.102,.921,.978,.012,.031,.245,'#324e66',.04);
+    }
+    b.box(0,.816,1.382,.692,.134,.098,'#a42032',0,0,0,.056);
+    b.box(0,.793,1.472,.558,.061,.029,'#ffd94a',0,0,0,.014);
+    for(let k=0;k<3;k++){
+      b.box(-.128+k*.128,.691,1.576,.049,.081,.025,'#fff5ab',0,0,-.343);
+      b.box(0,1.561-.098*k,-.682-.051*k,.799-.113*k,.012,.041,'#81cce2',.53);
+    }
+    b.oval(0,1.333,-.743,.153,.029,.177,navy,.296,0,0,16);
+    b.oval(0,1.36,-.728,.126,.021,.136,gold,.295,0,0,16);
     for(const s of sides){
       b.box(.69*s,.118,-.872,.211,.167,1.659,navy,0,0,0,.078);
       b.box(.69*s,.213,-1.763,.2,.135,.363,red,.502,0,0,.064);
@@ -156,10 +196,38 @@ const Crew = ((A)=>{
       b.rod([s*.491,.69,1.502],[s*.491,.692,1.517],.061,'#05ede5');
       b.rod([s*.464,.993,-1.397],[s*.464,.998,-1.466],.122,navy);
       b.rod([s*.464,.998,-1.466],[s*.464,.998,-1.489],.082,'#fff599');
+      b.rod([.453*s,.77,1.143],[.623*s,.934,1.195],.043,'#97b4c9');
+      b.rod([.617*s,.93,1.197],[.62*s,.928,.393],.041,ink);
+      b.rod([.621*s,.923,.393],[.516*s,.735,.266],.041,navy);
+      b.box(s*.622,.92,.824,.103,.089,.442,'#f9c333',0,0,0,.041);
+      b.rod([.465*s,1.272,-.667],[.646*s,1.486,-.733],.032,navy);
+      b.oval(s*.676,1.508,-.726,.153,.098,.049,ink,.16,-s*.25,-s*.15,12);
+      b.oval(s*.676,1.511,-.695,.127,.078,.042,'#60cadd',.16,-s*.25,-s*.15,12);
+      b.oval(s*.699,1.518,-.658,.046,.047,.009,'#b2ecff',.126,-s*.25,-.265,10);
+      b.box(.646*s,1.27,-.338,.041,.139,.14,gold,0,0,0,.018);
+      for(let i=0;i<3;i++){
+        b.box(.545*s,.197,-.967-i*.168,.07,.065,.181,red,.24,0,0,.023);
+        b.rod([s*.63,.887+.059*i,-1.024],[s*.63,.917+.059*i,-.756],.026,navy);
+      }
     }
     h.box(0,0,0,.432,.209,.144,ink,.39,0,0,.052);h.box(0,.022,.073,.309,.115,.023,'#32e4e2',.39);
     for(let j=0;j<6;j++)h.box(-.121+j*.042,.029,.093,.022,.068,.011,j>3?'#ffe153':'#14699a',.39);
-    return stow(g,b,h,1.26,-.477);
+    const gauges=[];
+    for(const s of sides){
+      h.rod([.297*s,-.055,-.026],[.297*s,.041,.109],.113,ink,.121,14);
+      h.rod([.297*s,.042,.111],[.297*s,.061,.124],.096,s===1?'#164175':'#09768c',.096,14);
+      h.ring(.297*s,.056,.123,.1,.013,'#becfde',-.703,0,0,16);
+      for(let i=-4;i<=4;i++){
+        const a=i*.493,dy=Math.cos(a);
+        h.oval(.297*s+Math.sin(a)*.075,.064+dy*.063,.131-dy*.043,.006,.007,.006,i>=3?red:'#b8f7ff',0,0,0,7);
+      }
+      const face=group(g,'Instrument',.297*s,1.334,-.337);face.rotation.x=-.621;
+      const needle=new Batch();
+      needle.rod([0,0,0],[0,.071,0],.009,'#ffdf5c',.004,8);
+      needle.oval(0,0,0,.016,.016,.013,white,0,0,0,8);
+      gauges.push(needle.bake(face,s===1?'Energy':'Speed'));
+    }
+    stow(g,b,h,1.26,-.477);g.parts.gauges=gauges;return g;
   }
   function dragon(){
     const g=group(null,'Puff'),b=new Batch(),h=new Batch(),arms=[];
@@ -199,6 +267,10 @@ const Crew = ((A)=>{
       h.oval(s*.691,.158,-.019,.139,.067,.214,'#54ead0',.52,-s*.798,s*.09);
       h.curve([[.265*s,.239,-.56],[.325*s,.267,-.525],[.393*s,.247,-.496]],.021,'#0f998b');
       h.rod([s*.08,-.21,-.772],[s*.08,-.27,-.785],.031,white,.006);
+      for(let j=0;j<4;j++){
+        b.oval(.617*s,.731+.102*(j%2),.022+j*.161,.047,.071,.068,j%2?'#6cf1c6':'#32d4b3',.176,0,-s*.493,10);
+        h.oval(.672*s,.064-j*.047,.012+j*.065,.044,.039,.056,'#7ee5bf',0,.238*s,0,9);
+      }
     }
     h.oval(0,.556,.24,.108,.167,.318,'#ff6e35',.1);
     star(h,0,.319,-.567,.108,'#fffacf');
@@ -213,8 +285,25 @@ const Crew = ((A)=>{
     stow(g,b,h,1.329,-.773,arms,tail);twinkle(g.parts.head,.289,.054,-.603,1.328,'teal');return g;
   }
   const makers=[null,penguin,yeti,eagle,sled,dragon];
-  function make(i){const g=makers[i]();g.userData.id=i;return g}
+  const regional=typeof AlpineFriends==='undefined'?require('./partners.js'):AlpineFriends;
+  // One geometry per detail level. Each animated copy has its own bones and transforms.
+  const templates=new Map();
+  function make(i){
+    const key=i*2+Number(Batch.lite);
+    if(!templates.has(key)){
+      const first=i>5?regional.build(i):makers[i]();first.userData.id=i;
+      templates.set(key,first);
+    }
+    const model=templates.get(key),g=model.clone(true),nodes=[],copies=new Map();
+    model.traverse(o=>nodes.push(o));
+    let j=0;g.traverse(o=>copies.set(nodes[j++],o));
+    const ref=o=>Array.isArray(o)?o.map(ref):copies.get(o)||o;
+    g.parts=Object.fromEntries(Object.entries(model.parts).map(([k,v])=>[k,ref(v)]));
+    if(model.parts.head.gaze)g.parts.head.gaze=ref(model.parts.head.gaze);
+    return g;
+  }
   function animate(g,t,air=0,lean=0,show=false){
+    if(g.userData.id>5){regional.move(g,t,air,lean,show);return}
     const id=g.userData.id,{head,hy,arms,tail}=g.parts,life=id!==4;
     if(life){
       blink(head,t+id*.39);
@@ -227,6 +316,10 @@ const Crew = ((A)=>{
       const s=i?1:-1;
       if(id===2){a.rotation.x=.385*s*Math.sin(t*6.5)+air*.4;a.rotation.z=s*(air*.567+.12)}
       else a.rotation.z=s*((id===3?.16:.32)*Math.sin(t*(id===5?8.4:5.6))+.11+air*.3);
+    });
+    if(id===2)g.parts.legs.forEach((foot,i)=>{
+      foot.rotation.x=(i?1:-1)*Math.cos(t*6.5)*(show?.069:.513);
+      foot.position.y=.667+.192*Math.max(0,(i?1:-1)*Math.sin(t*6.5));
     });
     if(tail){tail.rotation.y=.268*Math.sin(3*t);tail.rotation.x=.14*Math.sin(6*t)}
   }
@@ -252,6 +345,12 @@ const Crew = ((A)=>{
       b.rod([s*.394,-.222,-.419],[s*.624,-.649,-.926],.016,'#4f7395');
       b.rod([s*.394,-.216,-.412],[s*.447,-.345,-.562],.03,ink);
       b.rod([s*.394,-.213,-.411],[s*.394,-.245,-.433],.032,gold);
+      b.rod([s*.474,-.356,-.228],[s*.468,-.344,-.251],.112,navy,.109,16);
+      b.rod([s*.468,-.342,-.252],[s*.464,-.335,-.267],.111,white,.112,16);
+      for(let j=0;j<4;j++){
+        b.box(s*.472,-.227-j*.012,-.302+j*.032,.114,.009,.013,j%2?cuff:coat,.277);
+        b.oval(s*(.383+j*.038),-.205-.008*Math.abs(1.5-j),-.451,.011,.01,.018,cuff,.24,0,0,8);
+      }
       b.bake(g,'Glove');
     }
     return g;

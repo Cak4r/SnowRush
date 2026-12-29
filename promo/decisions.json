@@ -75,7 +75,7 @@
   {
     "frame": 582,
     "kind": "action",
-    "label": "从背后追随 Stella",
+    "label": "从背后追随 Stella 冲向冰拱",
     "line": "第三人称",
     "readable": 601,
     "read_until": 631,
@@ -84,7 +84,7 @@
   {
     "frame": 650,
     "kind": "action",
-    "label": "镜头切到滑雪者的眼前",
+    "label": "镜头切到滑雪者的眼前，穿过灯光冰洞",
     "line": "第一人称",
     "readable": 658,
     "read_until": 726,
@@ -130,8 +130,8 @@
   {
     "frame": 1122,
     "kind": "action",
-    "label": "枫糖骑雪地摩托穿过晚霞",
-    "line": "从晚霞",
+    "label": "枫糖驾驶雪摩托，后排坐着雪怪和企鹅",
+    "line": "一起上车",
     "readable": 1142,
     "read_until": 1198,
     "carry": "同方向掠过雪道"

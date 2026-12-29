@@ -11,10 +11,11 @@ run({path:'build/qa.html',size:mobile?[390,844]:[1200,720],mobile,args:'#manual'
   await show('start');
   await act('guide');await show('guide');await act('back');await act('settings');await show('settings');
   await act('back');await act('crew');await show('crew');
-  await act('prev');await act('prev');await show('mint');assert.equal((await state()).focus,5);
+  await act('prev');await act('prev');assert.equal((await state()).focus,27);
+  await p.locator('button[data-value="5"][data-do="model"]').click();await show('mint');assert.equal((await state()).focus,5);
   await act('riders');await act('next');await show('capybara');await act('choose');
   assert.equal((await state()).profile.skin,1);await act('crew');
-  await act('prev');await act('prev');await act('choose');
+  await p.locator('button[data-value="5"][data-do="model"]').click();await act('choose');
   assert.equal((await state()).mount,5);await sk(148);await show('boost');
   await act('camera');await show('fp-dragon');
   await act('pause');await show('pause');await act('guide');await act('back');assert.equal((await state()).popup,'pause');
@@ -26,8 +27,8 @@ run({path:'build/qa.html',size:mobile?[390,844]:[1200,720],mobile,args:'#manual'
   if(mobile){
     const cd=await p.context().newCDPSession(p);
     let pos=await p.evaluate(()=>{
-      let el=document.getElementById('jump').getBoundingClientRect(),pad=document.querySelector('.pad').getBoundingClientRect();
-      return [{x:el.left+el.width*.5,y:el.top+el.height*.5,id:3},{x:pad.left+.2*pad.width,y:pad.top+.5*pad.height,id:4}];
+      const el=document.getElementById('jump').getBoundingClientRect();
+      return [{x:el.left+el.width*.5,y:el.top+el.height*.5,id:3},{x:innerWidth*.19,y:innerHeight*.51,id:4}];
     });
     const dispatch=(type,t)=>cd.send('Input.dispatchTouchEvent',{type,touchPoints:t});
     await dispatch('touchStart',pos);
@@ -39,12 +40,13 @@ run({path:'build/qa.html',size:mobile?[390,844]:[1200,720],mobile,args:'#manual'
     await act('back');await act('start');await sk(120);await show('runwide');
   }else{
     await keys('c');await show('fp');await keys('c');
-    await p.keyboard.down('Space');await sk(99);await show('flip');await sk(53);await p.keyboard.up('Space');
+    await p.keyboard.down('Space');await sk(99);await show('flip');await sk(105);await p.keyboard.up('Space');
     assert.ok((await state()).flips>0);await show('land');await keys('e');assert.ok((await state()).energy<100);
     await sk(162);await show('skill');
     await keys('Escape');await act('restart');
-    await sk(5000);assert.ok((await state()).dead);await p.evaluate(()=>{for(let i=0;i<10;i++)QA.stepFrame(100)});
-    await show('gameover');assert.equal((await state()).popup,'end');
+    await sk(20000);assert.ok((await state()).dead);await p.evaluate(()=>{for(let i=0;i<10;i++)QA.stepFrame(100)});
+    await show('rescue');assert.equal((await state()).popup,'rescue');
+    await act('cashout');await show('gameover');assert.equal((await state()).popup,'end');
     await act('home');await act('stats');await show('record');await act('back');
     await act('free');await act('start');
     for(let d of [463,940,1830,2610]){await p.evaluate(d=>QA.skip(d),d);await show('zone'+d)}

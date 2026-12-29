@@ -8,9 +8,10 @@ qr=Path('build/modeltools/qrcode-8.2.dist-info/LICENSE')
 qrlic=qr.read_text(encoding='utf8') if qr.exists() else Path('LICENSES.txt').read_text(encoding='utf8').split('QR TABLE\n')[-1]
 notices='THREE.JS\n'+lic+'\n\nQR TABLE\n'+qrlic
 Path('LICENSES.txt').write_bytes(('\n'.join(line.rstrip() for line in notices.rstrip().splitlines())+'\n').encode('utf-8'))
-for name in ['CREDITS.md','CHANGELOG.md','BUILD.md','README.md','LICENSES.txt']:shutil.copy(name,output/name)
+for name in ['CREDITS.md','CHANGELOG.md','BUILD.md','README.md','HANDOFF.md','LICENSES.txt']:shutil.copy(name,output/name)
 (output/'docs').mkdir(parents=True,exist_ok=True)
-shutil.copy('docs/snowrush.png',output/'docs/snowrush.png')
+images=['docs/snowrush.png','docs/glacier.png']
+for pic in images:shutil.copy(pic,output/pic)
 shutil.copy('art/SnowRush.blend',output/'SnowRush.blend')
 def writezip(path,files):
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
@@ -20,13 +21,13 @@ def writezip(path,files):
         assert not any(k.lower().endswith(('.glb','.p12','.dat','.sealed')) or 'private/' in k for k in z.namelist())
         print(path,len(z.namelist()),path.stat().st_size)
 base=['SnowRush.html','SnowRush-Phone.exe','SnowRush-Android.apk','README.md','LICENSES.txt','CREDITS.md','CHANGELOG.md','BUILD.md']
-writezip(output/'SnowRush-Play.zip',[(output/n,n)for n in base]+[('docs/snowrush.png','docs/snowrush.png')])
+writezip(output/'SnowRush-Play.zip',[(output/n,n)for n in base+['HANDOFF.md']+images])
 files=[]
 for p in (Path('web'),Path('tools'),Path('android'),Path('tests'),Path('art')):
     for f in sorted(p.rglob('*')):
         if f.is_file() and f.suffix not in ['.pyc','.blend1'] and f.name not in ['render.cjs'] and '__pycache__' not in f.parts:
             files.append((f,f.as_posix()))
-for f in ['README.md','CREDITS.md','LICENSES.txt','BUILD.md','CHANGELOG.md','docs/snowrush.png','package.json','.gitignore','.gitattributes','AGENTS.md']:
+for f in ['README.md','CREDITS.md','LICENSES.txt','BUILD.md','CHANGELOG.md','HANDOFF.md','package.json','.gitignore','.gitattributes','AGENTS.md']+images:
     if Path(f).is_file():files.append((Path(f),f))
 writezip(output/'SnowRush-Source.zip',files)
 with zipfile.ZipFile(output/'SnowRush-Android.apk') as z:

@@ -1,6 +1,6 @@
 # 雪线狂飙 · 30 秒横屏宣传片
 
-这是主宣传片的可编辑镜头工程。画面由游戏 3D 引擎和 Canvas 文字动画逐帧合成。人物造型和赛道资源取自交付的游戏，广告中重新编排了跟拍、回望、腾空和角色展示的动作。宣传片不是连续实机纪录。电脑和手机展示段使用本次构建的游戏截图。没有用其他游戏的录像。
+这是 v2.0.0 的可编辑宣传片工程。画面由本作的 3D 引擎和 Canvas 文字动画逐帧合成。镜头重新编排了跟拍、回望、腾空、晶洞视角切换和雪摩托同乘。设备展示画面来自本版游戏的固定种子回放。连续试玩另见发行附件 SnowRush-IcePass.webm。
 
 ## 文件和时间线
 
@@ -22,11 +22,11 @@
 
 ~~~powershell
 $env:Path = "$env:LOCALAPPDATA\Programs\Cinetic\venv\Scripts;$env:Path"
-python -B -X utf8 promo/render.py --width 1920 --fps 60 --cache --movie build/promo/Rebuild.mp4
-ffmpeg -hide_banner -n -i build/promo/Rebuild.mp4 -i promo/mix.m4a -map 0:v -map 1:a -c copy -movflags +faststart -t 30 SnowRush-30s.mp4
+python -B -X utf8 promo/render.py --width 1920 --fps 60 --cache --movie build/promo-v2/Rebuild.mp4
+ffmpeg -hide_banner -n -i build/promo-v2/Rebuild.mp4 -i promo/mix.m4a -map 0:v -map 1:a -c copy -movflags +faststart -t 30 SnowRush-30s.mp4
 ~~~
 
-如需对单帧微调，用 python -B -X utf8 promo/render.py --width 960 --frames 35 650 854 1656 导出检查。缓存和成片放在 build/promo 内。改版建议用新的输出文件名，避免覆盖上一次版本。
+如需对单帧微调，用 python -B -X utf8 promo/render.py --width 960 --frames 35 650 854 1656 导出检查。帧缓存位于 build/promo-v2。改版建议用新的输出文件名，避免覆盖上一次版本。
 
 ## 声音
 

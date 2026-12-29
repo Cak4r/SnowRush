@@ -7,7 +7,7 @@ const {chromium}=require('../tools/node-deps.cjs')('playwright');
     const p=await browser.newPage({viewport:{width:512,height:512}});
     p.on('pageerror',err=>console.error(err));
     await p.goto(url.pathToFileURL(path.resolve('tests/outfits.html')).href);
-    for(const f of ['rocks.js','props.js','alpine.js'])await p.addScriptTag({path:path.resolve('web/'+f)});
+    for(const f of ['rocks.js','props.js','glacier.js','vista.js','piste.js','alpine.js'])await p.addScriptTag({path:path.resolve('web/'+f)});
     await p.waitForFunction(()=>Guests.data.every(([name],i)=>Cast[name].every(([pic],j)=>!pic||!Guests.load(i)[j][1].uniforms.tex.value.isDataTexture)));
     const output=await p.evaluate(()=>{
       const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
@@ -18,8 +18,9 @@ const {chromium}=require('../tools/node-deps.cjs')('playwright');
       function bake(id,g,yaw,tilt,max){
         scene.clear();scene.add(g);g.rotation.y=yaw;
         g.updateMatrixWorld(true);
-        const bounds=new THREE.Box3().setFromObject(g),w=bounds.getSize(new THREE.Vector3()),at=bounds.getCenter(new THREE.Vector3()),half=1.13*Math.max(w.x,w.y,w.z)/2;
-        const cam=new THREE.OrthographicCamera(-half,half,half,-half,.01,90);
+        const bounds=new THREE.Box3().setFromObject(g),w=bounds.getSize(new THREE.Vector3()),at=bounds.getCenter(new THREE.Vector3()),half=id==='portal'?10.91:1.13*Math.max(w.x,w.y,w.z)/2;
+        if(id==='portal')at.set(0,4.04,0);
+        const cam=new THREE.OrthographicCamera(-half,half,half,-half,.01,id==='portal'?17:90);
         cam.position.set(at.x,at.y+13*Math.sin(tilt),at.z+13*Math.cos(tilt));cam.lookAt(at);
         renderer.render(scene,cam);ctx.clearRect(0,0,576,576);ctx.drawImage(renderer.domElement,0,0);
         const a=ctx.getImageData(0,0,576,576).data;
@@ -40,12 +41,19 @@ const {chromium}=require('../tools/node-deps.cjs')('playwright');
         Guests.move(g,1.3,0,0,false);bake('b'+i,g,-.068,.265,248);
         Guests.move(m,1.3,0,0,false);bake('m'+i,m,-.055,.225,207);
       }
-      for(let i=1;i<=5;i++){
+      for(let i=1;i<Rush.rides.length;i++){
         let g=Crew.make(i);Crew.animate(g,1.18,.72,0,true);bake('pet'+i,g,Math.PI-.305,.178,346);
         Crew.animate(g,1.18,.52,0,false);bake('back'+i,g,-.074,.29,270);
       }
       for(let k of ['tree','rock','log','coin','ramp','gate'])bake(k,Props.make(k,1),0,k==='ramp'?.175:.098,k==='tree'?307:225);
       const lodge=new Forms.Batch();Props.cabin(lodge,0,0,0,4.5);bake('house',lodge.bake(null,'Lodge'),.54,.066,314);
+      bake('portal',Glacier.make(1),0,.016,544);
+      bake('teeth',Glacier.icicles(),0,0,262);
+      for(const i of [1,2])bake('hut'+i,Summit.special({k:'hut',arg:i}),0,.03,389);
+      for(const i of [2,3,4,5]){
+        const set=new Forms.Batch();Summit.biome(set,i,0,0,0,8,i===5?7:6,1);
+        bake('biome'+i,set.bake(null,'Trees'),0,.01,252);
+      }
       return out;
     });
     fs.writeFileSync('web/compat_art.js','/* A compact emergency view baked from the skiing assets. See CREDITS.md. */\nconst SoftArt='+JSON.stringify(output)+';\n');

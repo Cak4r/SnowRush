@@ -47,7 +47,7 @@ run({path:'release/SnowRush.html',size:mobile?[390,844]:[1280,720],mobile},async
   }
   await test(()=>!document.getElementById('prompt').textContent.includes('松开'));await act('pause');
   await act('settings');await act('quality','low');await act('motion','false');await act('back');await act('home');
-  await act('crew');assert.equal(await p.locator('#dots button').count(),6);
+  await act('crew');assert.equal(await p.locator('#dots button').count(),17);
   await act('model',5);await act('choose');await test(()=>document.getElementById('rideName').textContent==='噗噗龙');
   await act('pause');await act('settle');await act('home');
   const final=await p.evaluate(()=>JSON.parse(localStorage.getItem('snowrush-v1')));

@@ -6,7 +6,9 @@ const Forms = ((T)=>{
   const shaders={
     fogColor:{value:new T.Vector3(.82,.925,1)}, haze:{value:.0072},
     tint:{value:new T.Vector3(1,1,1)},warm:{value:new T.Vector3(1,.98,.96)},
-    sun:{value:new T.Vector3(-.55,.83,.32).normalize()}
+    sun:{value:new T.Vector3(-.55,.83,.32).normalize()},
+    detail:{value:2},glintTime:{value:0},shelter:{value:0},
+    pass0:{value:new T.Vector4(-600,0,0,0)},pass1:{value:new T.Vector4(-600,0,0,0)}
   };
   const paint=new T.ShaderMaterial({
     uniforms:shaders,vertexColors:true,side:T.DoubleSide,
@@ -20,7 +22,7 @@ const Forms = ((T)=>{
     ].join('\n'),
     fragmentShader:[
       'varying vec3 col; varying vec3 n; varying vec3 viewDir; varying float dist;',
-      'uniform vec3 fogColor, tint, sun, warm; uniform float haze;',
+      'uniform vec3 fogColor, tint, sun, warm; uniform float haze,shelter,detail;',
       'void main(){vec3 N=normalize(n);vec3 eye=normalize(viewDir);if(!gl_FrontFacing && dot(N,eye)<0.)N=-N;',
       'float up=.5+.5*N.y;float lam=dot(N,sun);float lit=smoothstep(-.22,.72,lam);',
       'vec3 sky=mix(vec3(.59,.67,.81),vec3(.817,.91,.991),up);',
@@ -33,6 +35,11 @@ const Forms = ((T)=>{
       'rgb-=max(vec3(0.),rgb-.88)*.39;',
       'float glow=step(.945,col.r)*smoothstep(.51,.75,col.g)*(1.-smoothstep(.38,.56,col.b));',
       'vec3 light=mix(clamp(rgb,0.,1.),min(vec3(1.),rgb*tint),(.7+.28*smoothstep(0.,10.,dist))*(1.-.87*glow));',
+      'if(detail>.5){float bounce=(1.-up)*(1.-lit)*.15;',
+      ' light+=col*bounce*vec3(.32,.66,1.)+vec3(.021,.045,.075)*rim*up;',
+      ' light+=vec3(.061,.039,.003)*pow(max(0.,dot(N,normalize(vec3(.77,.01,-.64)))),4.)*max(.1,col.r);}',
+      'float zone=shelter*(1.-smoothstep(10.,30.,dist))*(1.-.9*glow);',
+      'light=mix(light,light*vec3(.694,.816,.995)+vec3(.09,.35,.39)*rim,zone);',
       'float f=1.-exp(-pow(max(0.,dist-9.)*haze,1.38));gl_FragColor=vec4(mix(light,fogColor,f),1.);}'
     ].join('\n')
   });
@@ -108,10 +115,11 @@ const Forms = ((T)=>{
     }
     rod(a,b,r,c,r2=r,n=10,flat=false){
       if(Batch.lite)n=Math.max(5,Math.ceil(n*.63));
-      const [v,len,q]=between(a,b),key=[n,r2/r,flat].join('|');
+      const [v,len,q]=between(a,b),key=[n,(r2/r).toFixed(6),flat].join('|');
       if(!cones.has(key)){
         let g=new T.CylinderGeometry(r2/r,1,1,n,1,false);
         if(flat){g=g.toNonIndexed();g.computeVertexNormals()}
+        if(cones.size>512)cones.delete(cones.keys().next().value);
         cones.set(key,g);
       }
       return this.prim(cones.get(key),v.x,v.y,v.z,r,len||.001,r,c,q);
@@ -186,6 +194,14 @@ const Forms = ((T)=>{
     b.box(x,.126,gap+.98,.205,.07,.2,tipColor,-.19,0,0,.034);
     for(let i=0;i<3;i++)b.box(x,.124,gap-.76-i*.073,.193,.014,.038,white,0,.16);
     b.box(x,.125,gap+.75,.104,.02,.36,tipColor);
+    for(const s of [-1,1]){
+      b.box(x+.096*s,.093,gap,.014,.023,1.978,'#b8d9e6');
+      b.box(x+.073*s,.133,gap+.713,.011,.009,.481,white);
+      b.box(x+.063*s,.14,gap-.422,.035,.032,.135,tipColor);
+    }
+    for(let i=0;i<3;i++)b.box(x,.136,gap+.579+i*.118,.151,.009,.022,white,0,.14);
+    b.box(x,.163,gap+.312,.176,.124,.181,navy,0,0,0,.032);
+    b.box(x,.219,gap+.314,.127,.031,.107,'#b7effb',0,0,0,.015);
     b.box(x,.172,gap-.01,.195,.13,.51,ink,0,0,0,.047);
   }
   function visor(b,skin=0){
@@ -259,6 +275,12 @@ const Forms = ((T)=>{
       b.oval(-.089,.706,-.206,.054,.017,.023,'#ffe062',.36,0,.47,12);
       b.rod([0,.796,-.04],[-.017,.856,-.037],.018,'#7a4e2c');
       b.oval(.124,.834,-.071,.171,.038,.078,'#39c868',0,.13,.32);
+      for(let j=0;j<9;j++){
+        const a=2*PI*j/9;
+        b.oval(.141*Math.sin(a),.751,-.04+.147*Math.cos(a),.012,.013,.013,'#ffba32',0,0,0,7);
+      }
+      for(let j=-2;j<=2;j++)b.oval(j*.128,.083,.456-.022*j*j,.056,
+        .133,.058,j%2?'#c57843':'#dc9354',.174,0,-j*.083,9);
       b.curve([[0,.807,-.073],[.102,.824,-.128],[.228,.879,-.08]],.007,'#ccf371');
       for(let j=0;j<3;j++)b.oval((j-1)*.076,.313,-.426-Math.abs(j-1)*.014,.021,.056,.014,'#ac6534',-.54,0,-.18,9);
       return b.bake(g,'Yuzu',0,1.771,-.147);
@@ -307,6 +329,18 @@ const Forms = ((T)=>{
       for(let j=0;j<2;j++)b.oval(s*(.248+j*.073),.665-.022*j,.178,.021,.018,.074,'#456985',-.39,0,-s*.413,14);
     }
     b.oval(0,.529,.069,.109,.236,.53,accent,-.044);
+    // Rear helmet vents and the two curved welts stay readable at skiing distance.
+    for(const s of [-1,1]){
+      b.curve([[s*.123,.343,.576],[s*.123,.513,.556],[s*.116,.652,.432],[s*.092,.743,.191]],.019,trim,10);
+      for(let k=0;k<3;k++){
+        const a=s*(.43+.122*k);
+        b.oval(.59*Math.sin(a),.418,.559*Math.cos(a)+.009,.028,.062,.017,'#355780',.22,a,.196*s,9);
+        b.oval(.645*Math.sin(a+.34*s),.233,.648*Math.cos(a+.34*s)+.007,.023,.047,.017,'#fcffef',0,a+.34*s,-s*.349,8);
+      }
+      b.rod([s*.731,-.127,.054],[s*.731,.096,.054],.012,'#fff5c2');
+    }
+    b.oval(0,.467,.584,.118,.114,.026,navy,.169,0,0,16);
+    star(b,0,.466,.614,.085,'#ffdf51');
     const head=b.bake(g,'Bunny hood',0,1.796,-.164);
     twinkle(head,.213,-.086,-.535,.966,'cocoa');
     const goggles=new Batch();visor(goggles,variant===2?1:0);
@@ -318,6 +352,7 @@ const Forms = ((T)=>{
       ears.loft(0,0,0,[[-.046,.118,.085,0,'#accfe6'],[.1,.152,.103,.021,'#eefaff'],[.267,.149,.1,.062,white],[.388,.115,.082,.13,white],[.455,.073,.059,.178,white],[.486,.008,.009,.192,white]],18);
       ears.oval(0,.255,-.021,.083,.182,.036,variant===0?'#ff9b93':'#d293f8',.302,0,0,18);
       ears.oval(0,.251,.156,.077,.153,.019,variant===0?'#f9c8c0':'#e4c2ff',.308);
+      for(let k=0;k<3;k++)ears.oval(.06*(k-1),.105+.008*(k%2),.094,.02,.029,.016,'#9cb7db',.261,0,0,8);
       const ear=ears.bake(head,'Fleece ear',s*.307,.621,-.016);
       ear.scale.set(1.077,1.344,1.024);
       ear.rotation.set(.24,0,-s*.256);head.ears.push(ear);
@@ -362,17 +397,39 @@ const Forms = ((T)=>{
     jacket.box(0,.46,.528,.456,.061,.059,trim,-.1,0,0,.026);
     jacket.box(0,.451,.566,.139,.102,.038,navy,0,0,0,.018);
     star(jacket,0,.229,.608,.095,white);
+    // Zipper, webbing, a flask and a stitched two-tone patch on the pack.
+    jacket.oval(0,.226,.605,.126,.115,.02,'#005770',0,0,0,16);
+    star(jacket,0,.23,.63,.091,'#fff8b2');
+    jacket.box(0,.45,.587,.077,.05,.012,gold);
+    jacket.curve([[-.265,.317,.456],[-.25,.564,.431],[0,.638,.418],[.25,.564,.431],[.265,.317,.456]],.017,navy,12);
+    for(const s of [-1,1]){
+      jacket.box(s*.206,.367,.527,.041,.394,.056,'#0b6580',-.17,0,0,.019);
+      jacket.box(s*.205,.304,.563,.054,.096,.027,trim,-.166,0,0,.013);
+      jacket.box(s*.114,.094,.571,.104,.022,.012,'#68ebce');
+      jacket.oval(.302*s,.194,.376,.072,.111,.11,'#006987');
+      for(let j=0;j<3;j++)jacket.box(s*(.154-.057*j),.364,.57,.027,.012,.017,'#b4fff2');
+    }
+    jacket.rod([-.291,.241,.385],[-.291,.422,.385],.071,'#ff8031',.059);
+    jacket.rod([-.291,.419,.385],[-.291,.472,.385],.06,'#ffea81');
+    jacket.curve([[.249,.357,.475],[.29,.353,.541],[.298,.287,.556]],.011,'#fff2bd');
+    jacket.ring(.296,.253,.554,.038,.011,gold);
     jacket.oval(0,.609,.05,.484,.213,.431,coat);
     jacket.oval(0,.647,-.074,.468,.167,.427,trim,.076);
     jacket.oval(0,.58,-.096,.446,.096,.427,trim,-.11);
     jacket.bake(body,'Anorak');
-    const scarf=group(body,'Scarf',.339,.631,.141);
-    const flag=new Batch();
-    flag.box(0,0,.39,.224,.088,.79,trim,.045,0,0,.038);
-    flag.box(0,-.084,.9,.228,.09,.34,trim,.32,0,0,.028);
-    for(let k=0;k<2;k++)flag.box(0,-.086-k*.023,.904+k*.07,.234,.096,.031,white,.32);
-    for(let k=-2;k<=2;k++)flag.box(k*.045,-.162,1.103,.024,.054,.128,trim,.36);
-    flag.bake(scarf,'Knitted ends');
+    const scarf=group(body,'Scarf',.334,.653,.161);
+    let joint=scarf;scarf.links=[];
+    for(let j=0;j<5;j++){
+      const flag=new Batch();
+      joint=group(joint,'Scarf fold',0,0,j?.277:0);scarf.links.push(joint);
+      flag.box(0,0,.149,.235,.058,.326,trim,0,0,0,.027);
+      for(const s of [-1,1])flag.box(.096*s,-.001,.146,.016,.063,.292,j===4?white:coat);
+      if(j===4){
+        for(let k=0;k<2;k++)flag.box(0,0,.069+k*.115,.238,.065,.042,white);
+        for(let k=-2;k<=2;k++)flag.box(k*.046,-.009,.363,.027,.035,.158,trim,.109,k*.049);
+      }
+      flag.bake(joint,'Knitted cuff');
+    }
     const head=headGear(body,variant,coat);head.position.y-=.91;
     const arms=[];
     for(let s of [-1,1]){
@@ -410,7 +467,11 @@ const Forms = ((T)=>{
     body.rotation.y=hero?.011:-lean*.22;
     body.position.y=.919+pump-air*.076;
     head.rotation.set((hero?.058:.199)+air*.11+Math.sin(t*1.6)*.029,hero?.323+Math.sin(t*.8)*.074:-lean*.21,hero?.066:lean*.11);
-    scarf.rotation.set(.17*Math.sin(t*8)-.27,hero?-.43:.38+.145*Math.sin(t*4),.15*Math.cos(t*5));
+    scarf.rotation.set(.083*Math.sin(t*7)+.161,hero?.36:.764-.26*lean,.249*Math.cos(t*5));
+    scarf.links.forEach((link,i)=>{
+      const a=t*(fast?14:8)-i*.839;
+      link.rotation.set(.127*Math.cos(a)+.018-.039*air,(i===0?.091:-.064)+.081*Math.sin(a*.7)-lean*.108,.144*Math.sin(a));
+    });
     arms[0].rotation.set(hero?.76:-.06+.19*Math.cos(t*3.55),hero?.77:.25,-.19+air*-.91-lean*.26);
     arms[1].rotation.set(hero?.597:-.06-.19*Math.cos(t*3.55),-.22,.14+air*.91-lean*.26);
   }

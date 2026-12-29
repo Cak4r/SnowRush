@@ -1,7 +1,8 @@
 const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url');
 const {chromium}=require('../tools/node-deps.cjs')('playwright');
 const run=async(setup={},test)=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--disable-background-timer-throttling','--autoplay-policy=no-user-gesture-required','--allow-file-access-from-files']});
+  const args=process.env.SNOW_GPU==='1'?['--enable-gpu','--use-angle=d3d11']:['--enable-unsafe-swiftshader','--use-angle=swiftshader'];
+  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:[...args,'--ignore-gpu-blocklist','--disable-background-timer-throttling','--autoplay-policy=no-user-gesture-required','--allow-file-access-from-files']});
   try{
     let errors=[];
     const size=setup.size||[1366,768];
