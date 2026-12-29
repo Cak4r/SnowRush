@@ -1,0 +1,188 @@
+[
+  {
+    "frame": 0,
+    "kind": "copy",
+    "label": "雪板近景跟拍，镜头低位拉开",
+    "line": "别回头",
+    "readable": 10,
+    "read_until": 33,
+    "carry": "别字从句子里滑出去"
+  },
+  {
+    "frame": 42,
+    "kind": "action",
+    "label": "前置回望，雪崩向主角扑来",
+    "line": "回头",
+    "readable": 45,
+    "read_until": 66,
+    "carry": "保留回头二字",
+    "join": [
+      33,
+      42,
+      55
+    ]
+  },
+  {
+    "frame": 73,
+    "kind": "copy",
+    "label": "兔耳滑雪员冲向镜头",
+    "line": "快滑！",
+    "readable": 86,
+    "read_until": 123,
+    "carry": "雪浪遮住画面后切入赛道"
+  },
+  {
+    "frame": 132,
+    "kind": "action",
+    "label": "沿雪币线追向企鹅",
+    "line": "前面那只…",
+    "readable": 150,
+    "read_until": 207,
+    "carry": "企鹅出现在雪板前方"
+  },
+  {
+    "frame": 222,
+    "kind": "action",
+    "label": "换乘企鹅",
+    "line": "带我飞！",
+    "readable": 237,
+    "read_until": 295,
+    "carry": "星形雪币从右侧切入"
+  },
+  {
+    "frame": 312,
+    "kind": "copy",
+    "label": "小战士、枫糖、莓莓与 Stella 轮番出场",
+    "line": "换个主角",
+    "readable": 333,
+    "read_until": 481,
+    "carry": "保留换个二字"
+  },
+  {
+    "frame": 492,
+    "kind": "copy",
+    "label": "毛球雪怪、赤羽山鹰和噗噗龙轮换",
+    "line": "换个坐骑",
+    "readable": 502,
+    "read_until": 565,
+    "carry": "沿斜线切入实景",
+    "join": [
+      481,
+      492,
+      504
+    ]
+  },
+  {
+    "frame": 582,
+    "kind": "action",
+    "label": "从背后追随 Stella",
+    "line": "第三人称",
+    "readable": 601,
+    "read_until": 631,
+    "carry": "三字的上下两横化成雪板线条"
+  },
+  {
+    "frame": 650,
+    "kind": "action",
+    "label": "镜头切到滑雪者的眼前",
+    "line": "第一人称",
+    "readable": 658,
+    "read_until": 726,
+    "carry": "沿雪板方向冲上跳台",
+    "join": [
+      632,
+      650,
+      672
+    ]
+  },
+  {
+    "frame": 755,
+    "kind": "effect",
+    "label": "人物后空翻，角度环同步转动",
+    "line": "后空翻",
+    "readable": 773,
+    "read_until": 918,
+    "carry": "转满一圈后落地"
+  },
+  {
+    "frame": 942,
+    "kind": "action",
+    "label": "雪花掠过镜头",
+    "line": "落地",
+    "readable": 958,
+    "read_until": 1001,
+    "carry": "穿过加速门",
+    "join": [
+      917,
+      942,
+      961
+    ]
+  },
+  {
+    "frame": 1002,
+    "kind": "copy",
+    "label": "角色转弯避开岩石",
+    "line": "再加速！",
+    "readable": 1021,
+    "read_until": 1099,
+    "carry": "借助雪道弯曲引出滑行方向"
+  },
+  {
+    "frame": 1122,
+    "kind": "action",
+    "label": "枫糖骑雪地摩托穿过晚霞",
+    "line": "从晚霞",
+    "readable": 1142,
+    "read_until": 1198,
+    "carry": "同方向掠过雪道"
+  },
+  {
+    "frame": 1212,
+    "kind": "action",
+    "label": "小战士和噗噗龙在极光下飞过",
+    "line": "追到极光",
+    "readable": 1229,
+    "read_until": 1283,
+    "carry": "雪雾遮挡转场"
+  },
+  {
+    "frame": 1302,
+    "kind": "copy",
+    "label": "同屏展示桌面和安卓界面",
+    "line": "手机电脑都能滑",
+    "readable": 1335,
+    "read_until": 1449,
+    "carry": "星形雪币从手机侧飞来"
+  },
+  {
+    "frame": 1477,
+    "kind": "effect",
+    "label": "雪币翻面，五角星放大并揭开片尾",
+    "readable": 1492,
+    "read_until": 1529,
+    "carry": "星形的中心对应标志"
+  },
+  {
+    "frame": 1538,
+    "kind": "brand",
+    "label": "游戏标志和两个角色落位",
+    "line": "雪线狂飙",
+    "readable": 1581,
+    "read_until": 1799,
+    "carry": "品牌标志保留到最后一帧",
+    "join": [
+      1518,
+      1538,
+      1589
+    ]
+  },
+  {
+    "frame": 1644,
+    "kind": "copy",
+    "label": "主角向两侧滑出，画面定格",
+    "line": "现在就开滑",
+    "readable": 1680,
+    "read_until": 1799,
+    "carry": "保持完整标志和口号"
+  }
+]

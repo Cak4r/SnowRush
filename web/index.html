@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#077fc1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="雪线狂飙">
+  <title>雪线狂飙 · Snow Rush</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="stylesheet" href="ice.css">
+</head>
+<body>
+  <canvas id="game" aria-label="雪线狂飙 3D 滑雪场"></canvas>
+  <div id="vignette" class="cover-vignette"></div>
+  <main id="lobby" class="layer" hidden>
+    <div class="top tools">
+      <button class="record badge" data-do="stats" aria-label="最佳成绩和里程碑">
+        <i data-icon="trophy"></i><span>最佳</span><b id="record" class="num">0</b><small>m</small>
+      </button>
+      <div class="stack right">
+        <div class="badge wallet"><i data-icon="coin"></i><b id="wallet" class="num">0</b></div>
+        <button class="circle" data-do="guide" data-icon="help" aria-label="玩法指南"></button>
+        <button class="circle sound" data-do="sound" aria-label="音效"></button>
+        <button class="circle" data-do="settings" data-icon="settings" aria-label="设置"></button>
+        <button class="circle full" data-do="full" data-icon="fullscreen" aria-label="切换全屏"></button>
+      </div>
+    </div>
+    <section class="home">
+      <img id="logo" src="logo.svg" alt="雪线狂飙 Snow Rush" draggable="false">
+      <div class="launch">
+        <div class="modes" role="group" aria-label="游戏模式">
+          <button data-do="chase"><i data-icon="wave"></i>雪崩追逐</button>
+          <button data-do="free"><i data-icon="mountain"></i>自由练习</button>
+        </div>
+        <button class="primary play" data-do="start"><i data-icon="play"></i>开始滑行<i class="fast"></i><i class="fast alt"></i></button>
+        <div class="pair">
+          <button class="frost" data-do="riders"><i data-icon="crew"></i>换主角</button>
+          <button class="frost" data-do="crew"><i data-icon="bolt"></i>选坐骑</button>
+        </div>
+      </div>
+    </section>
+    <button class="homecam badge" data-do="camera" aria-label="切换出发视角"><i data-icon="camera"></i><span class="view-label">第三人称</span><kbd class="desk">C</kbd></button>
+  </main>
+  <div id="hud" class="layer" hidden>
+    <div id="warning"></div><div id="rushfx"></div>
+    <div class="top hudtop">
+      <div class="meters"><div><strong class="num" id="distance">0</strong> <em>m</em></div>
+        <div class="statline"><i data-icon="coin"></i><b id="coins" class="num">0</b><s></s><i data-icon="speed"></i><b id="speed" class="num">0</b><small>km/h</small></div>
+      </div>
+      <div class="danger" id="avalanche" title="按住回头看雪崩" role="button" aria-label="按住回头看雪崩">
+        <i data-icon="wave"></i><div class="gap"><div></div><i id="needle"></i></div>
+        <span id="gap" class="num">54</span><span>m</span>
+      </div>
+      <div class="practice badge" id="practice" hidden><i data-icon="mountain"></i>自由练习</div>
+      <div class="stack right">
+        <button class="circle gamecam" aria-label="切换第一第三人称" data-do="camera"><i data-icon="camera"></i><span id="viewTag">3</span></button>
+        <button class="circle" data-do="pause" data-icon="pause" aria-label="暂停"></button>
+      </div>
+    </div>
+    <div id="air" hidden>
+      <div class="dial"><i data-icon="flip"></i><div id="dot"></div></div>
+      <b id="degrees">0°</b><span id="landing">落地</span>
+    </div>
+    <div id="callout" role="status" hidden><strong id="shout"></strong><span id="detail"></span></div>
+    <div id="rideBar"><span id="rideName"></span><span id="armor"></span></div>
+    <div class="footer">
+      <div class="steer-zone touch" id="stick">
+        <div class="pad"><i data-icon="prev"></i><i data-icon="next"></i><div id="thumb"></div></div>
+        <div class="padlabel">左右滑动</div>
+      </div>
+      <div class="ability">
+        <button id="skill" aria-label="释放技能"><i data-icon="bolt"></i></button>
+        <div class="charge"><div><span id="skillName">疾驰</span> <kbd class="desk">E</kbd></div><div class="meter"><div id="energy"></div></div></div>
+      </div>
+      <button class="touch" id="jump" aria-label="跳跃，长按后空翻"><i data-icon="jump"></i><span>跳跃</span></button>
+      <div class="desk keytips" id="keytips">
+        <span><kbd>A</kbd><kbd>D</kbd> 转向</span>
+        <span><kbd>空格</kbd> 跳跃 · 长按翻转</span>
+        <span><kbd>C</kbd> 视角</span>
+        <span><kbd>R</kbd> 回望</span>
+      </div>
+    </div>
+    <div id="prompt" hidden></div>
+  </div>
+  <div class="layer" id="garage" hidden>
+    <div class="top">
+      <button data-do="back" class="circle" data-icon="prev" aria-label="返回"></button>
+      <div class="modes gmode">
+        <button data-do="riders"><i data-icon="crew"></i>角色</button>
+        <button data-do="mounts"><i data-icon="bolt"></i>坐骑</button>
+      </div>
+      <div class="wallet badge"><i data-icon="coin"></i><b id="bank" class="num">0</b></div>
+    </div>
+    <div id="turntable" aria-label="左右拖动可旋转模型"></div>
+    <div class="arrows">
+      <button data-do="prev" class="circle" data-icon="prev" aria-label="上一个"></button>
+      <button data-do="next" class="circle" data-icon="next" aria-label="下一个"></button>
+    </div>
+    <section class="profile">
+      <div id="dots"></div>
+      <h2 id="modelName"></h2>
+      <div><b id="powerName"></b><span id="powerInfo"></span></div>
+      <div id="special"></div>
+      <button id="choose" class="primary" data-do="choose"></button>
+    </section>
+  </div>
+  <div class="layer" id="veil" hidden>
+    <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="heading">
+      <header><h2 id="heading"></h2><button class="circle close" data-do="back" data-icon="close" aria-label="关闭"></button></header>
+      <div id="content"></div>
+    </section>
+  </div>
+  <div id="toast" role="status" hidden></div>
+  <section id="displayRepair" class="layer" role="alertdialog" aria-labelledby="repairTitle" aria-modal="true" hidden>
+    <div class="repair-card">
+      <i data-icon="mountain"></i>
+      <h2 id="repairTitle">正在恢复雪道</h2>
+      <p id="repairNote">正在重新连接画面。</p>
+      <div id="repairOptions" class="pair" hidden>
+        <button class="frost" id="retry3d">重试 3D</button>
+        <button class="frost" id="retry2d">兼容画面</button>
+      </div>
+    </div>
+  </section>
+  <div id="fade" class="layer" hidden></div>
+  <div id="loading" class="layer">
+    <img src="logo.svg" alt="雪线狂飙">
+    <div class="progress"></div><p id="loadingText">正在整理雪道…</p>
+  </div>
+  <noscript>请在支持 WebGL 的浏览器中启用 JavaScript 以运行游戏。</noscript>
+  <script src="vendor/three.min.js"></script>
+  <script src="sim.js"></script>
+  <script src="forms.js"></script>
+  <script src="rides.js"></script>
+  <script src="cast.js"></script>
+  <script src="enamel.js"></script>
+  <script src="guests.js"></script>
+  <script src="portraits.js"></script>
+  <script src="rocks.js"></script>
+  <script src="props.js"></script>
+  <script src="alpine.js"></script>
+  <script src="menu.js"></script>
+  <script src="effects.js"></script>
+  <script src="view.js"></script>
+  <script src="compat_art.js"></script>
+  <script src="compat.js"></script>
+  <script src="display.js"></script>
+  <script src="icons.js"></script>
+  <script src="sound.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

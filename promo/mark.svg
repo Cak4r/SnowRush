@@ -1,0 +1,47 @@
+<svg width="2416" height="864" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 604 216" role="img" aria-label="雪线狂飙 Snow Rush">
+<defs>
+ <linearGradient id="ice" x2="0" y2="1"><stop stop-color="white"/><stop offset=".55" stop-color="white"/><stop offset="1" stop-color="#a2f1ff"/></linearGradient>
+ <linearGradient id="hot" x2="0" y2="1"><stop stop-color="#fff993"/><stop offset=".41" stop-color="#ffdb28"/><stop offset="1" stop-color="#ff921a"/></linearGradient>
+ <g id="dog"><path d="M1 12H11L12 0H19L18 12H27V19H20L27 30L21 34L15 23L5 35L0 30L10 19H0ZM22 0L28 5L24 10L19 5Z"/></g>
+ <g id="ss">
+ <path d="M6 0H101V12H61V16H106L104 43H89V27H61V51H45V27H17L15 43H1L2 16H45V12H6ZM20 31H41V39H20ZM20 42H41V50H20ZM65 31H86V39H65ZM65 42H86V50H65ZM10 54H100V105H83V102H3L5 89H83V84H10L12 72H83V67H7Z"/>
+ <path transform="translate(117 0)" d="M23 0L39 2L20 29L28 28L34 20L47 26L19 59L41 54L38 69L0 78L1 63L18 42L1 45L2 31ZM1 86L39 76L37 92L0 103ZM58 0H74L75 16L87 14L79 7L88 0L102 10L96 13L106 11L107 25L75 31L77 43L108 37L109 51L80 57L83 65L95 55L106 64L90 78L96 87L101 75L112 83L103 105L90 104L78 88L50 105L40 93L71 76L66 60L42 65L42 51L63 47L60 34L45 37L45 22L59 19Z"/>
+ </g>
+ <g id="rr" transform="translate(237 0)">
+ <path d="M5 7L18 0L27 11L40 0L50 12L36 25L43 41L45 63L43 87L35 102L9 105L7 90L23 88L28 78L29 62L7 82L0 67L26 42L23 35L7 45L0 33L15 21ZM50 7H108L107 23H86V45H105V61H86V85H110L108 102H42L47 85H69V61H50V45H69V23H50Z"/>
+ <g transform="translate(119 0)">
+ <use href="#dog" transform="translate(10 -1) scale(1.55 1.41)"/>
+ <use href="#dog" transform="translate(-1 50) scale(1.05 1.53)"/>
+ <use href="#dog" transform="translate(27 50) scale(1.05 1.53)"/>
+ <path d="M58 3H111V77L116 70L122 81L113 104L105 103L99 89L98 17H71L70 59L67 85L59 105L49 96L56 76L58 55ZM79 22L85 37L89 22L98 27L91 53L99 75L90 85L85 66L74 87L68 76L79 53L71 31Z"/>
+ </g></g>
+ <g id="full"><use href="#ss"/><use href="#rr"/></g>
+</defs>
+<g transform="translate(0 1) rotate(-5 302 110)">
+ <path d="M31 84H180L146 114H6L97 102L86 97Z" fill="#09345a"/>
+ <path d="M41 70H142L102 80Z M21 143H155L143 160H70L106 151Z" fill="white"/>
+ <path d="M191 70L236 21L247 30L277 4L307 35L319 28L359 66Z" fill="white" stroke="#09345a" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M243 64L277 4L270 37L284 30L306 63L251 59L263 33Z" fill="#299fd1"/>
+ <path d="M200 69L236 21L225 48L239 46L260 76Z M297 57L318 29L318 43L333 55Z" fill="#299fd1"/>
+ <g transform="translate(86 56) skewX(-10)" stroke-linejoin="round" stroke-linecap="round">
+   <use href="#full" stroke="#fff" stroke-width="21" transform="translate(1 10)"/>
+   <use href="#full" stroke="#072a56" stroke-width="17" transform="translate(1 8)"/>
+   <use href="#full" stroke="#0a5484" stroke-width="15" transform="translate(0 4)"/>
+   <use href="#full" stroke="#062952" stroke-width="11"/>
+   <use href="#ss" fill="url(#ice)"/>
+   <use href="#rr" fill="url(#hot)"/>
+ </g>
+ <path d="M122 168H525L491 199H197L211 190H133L197 179Z" fill="#082952"/>
+ <path d="M149 178H221L208 183Z M474 187L491 173H498L481 187Z M486 187L503 173H510L493 187Z" fill="#2ce8e0"/>
+ <path d="M191 166H472L453 203H221Z" fill="#082952"/>
+ <g fill="#fff" transform="translate(220 173) skewX(-14) scale(1.16 .93)">
+  <path d="M0 0H21V5H6V9H21V23H0V18H15V14H0ZM27 23V0H34L43 14V0H49V23H42L33 9V23Z"/>
+  <path fill-rule="evenodd" d="M55 0H78V23H55ZM61 5V18H72V5Z"/>
+  <path d="M83 0H89L92 16L96 3H102L106 16L109 0H115L110 23H103L99 11L95 23H88Z"/>
+  <g fill="#ffce34" transform="translate(127 0)">
+   <path fill-rule="evenodd" d="M0 0H21V15H17L23 23H15L10 15H6V23H0ZM6 5V10H15V5Z"/>
+   <path d="M27 0H33V18H43V0H49V23H27ZM55 0H76V5H61V9H76V23H55V18H70V14H55ZM82 0H88V9H98V0H104V23H98V14H88V23H82Z"/>
+  </g>
+ </g>
+</g>
+</svg>

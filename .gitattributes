@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.blend binary
+*.m4a binary
+*.jpg binary
+web/vendor/* linguist-vendored
+web/cast.js -diff linguist-generated
+web/rocks.js -diff linguist-generated
+web/portraits.js -diff linguist-generated
+web/compat_art.js -diff linguist-generated

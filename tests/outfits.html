@@ -1,0 +1,20 @@
+<!doctype html><style>body{margin:0;background:#85bed9}canvas{display:block}</style>
+<script src="../web/vendor/three.min.js"></script><script src="../web/sim.js"></script><script src="../web/forms.js"></script>
+<script src="../web/cast.js"></script><script src="../web/enamel.js"></script><script src="../web/guests.js"></script><script src="../web/rides.js"></script>
+<body><canvas></canvas><script>
+const T=THREE,cam=new T.OrthographicCamera(-1.66,1.66,1.66,-1.66,.001,70);
+const r=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,preserveDrawingBuffer:true,alpha:false});
+let models=Guests.data.map((_,i)=>Guests.make(i,false,true));let friends=[Forms.skier(0),Forms.skier(1),...[1,2,3,4,5].map(Crew.make)];
+function grid(ids,width=340,n=4,a=Math.PI,useGuests=true){
+let h=Math.ceil(ids.length/n);r.setSize(n*width,h*width);
+r.setClearColor('#81bad6');r.setScissorTest(true);
+for(let j=0;j<ids.length;j++){
+ const k=ids[j],x=(j%n)*width,y=(h-1-Math.floor(j/n))*width;
+ const m=useGuests?models[k]:friends[k],scene=new T.Scene();
+ const z=(Array.isArray(a)?a[j]:a);m.rotation.y=z;scene.add(m);
+ const H=useGuests?m.guest.H:[3.24,2.71,1.61,2.53,1.67,1.63,2.19][k], half=useGuests?H*.589:Math.max(k===4?3.13:1.33,H*.609);
+ cam.position.set(0,H*.5,6);cam.lookAt(0,H*.5,0);cam.left=-half;cam.right=half;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix();
+ r.setViewport(x,y,width,width);r.setScissor(x,y,width,width);r.render(scene,cam);
+}
+}
+</script>
