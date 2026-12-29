@@ -1,5 +1,12 @@
 # 雪线狂飙 · 跨电脑交接
 
+> [!IMPORTANT]
+> **换电脑后，记得安装 Cinetic Studio 3.1。** 重新渲染 30 秒宣传片时会用到。试玩、修改游戏和观看成片都可以跳过这一步。
+>
+> 打开 [Cinetic Studio 官方安装说明](https://github.com/Leonxlnx/cinetic#install-studio)，选择 `cinetic-studio` 技能。装好后按 [宣传片工程说明](promo/README.md#重建) 检查依赖。如果装在其他位置，将 `CINETIC_SCRIPTS` 指向包含 `stage.py` 的脚本目录。
+>
+> 也可以在新电脑上直接对 Codex 说「请检查这台电脑上的 Cinetic Studio 3.1，缺少就帮我安装，然后用雪线狂飙的宣传片工程试渲染一帧。」
+
 **交接基线为 v2.0.0，2026 年 12 月 29 日。** 源码位于 [Cak4r/SnowRush](https://github.com/Cak4r/SnowRush)，仓库为私有，日常开发分支为 main。[版本下载](https://github.com/Cak4r/SnowRush/releases/tag/v2.0.0) 提供电脑单页、安卓包、扫码启动器、网站、源码、模型和演示。下文的测试数字只对应此版本。后续开发先检查远端是否已更新。
 
 ## 新电脑先做这几步

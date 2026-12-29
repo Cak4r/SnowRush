@@ -4,6 +4,14 @@
 
 换电脑接手时先读 HANDOFF.md、BUILD.md 和 CHANGELOG.md，核对当前 main。玩法和发布入口变化时同步维护交接文档。
 
+## 换机时提醒安装 Cinetic Studio
+
+在新电脑上首次接手本项目时，查看当前 Codex 的可用技能，并按 `promo/render.py` 的查找顺序检查 `stage.py`。优先看 `CINETIC_SCRIPTS` 指向的目录，未设置时看 `~/.codex/skills/cinetic-studio/scripts/`。
+
+- 若未找到 `cinetic-studio` 技能和脚本，在首次进度更新中提醒一次「换电脑后记得安装 Cinetic Studio 3.1，重做《雪线狂飙》宣传片时会用到。」附上 [交接文档](HANDOFF.md) 的安装入口。
+- 若技能已装在其他目录，提醒配置 `CINETIC_SCRIPTS` 即可。已可用时无需提醒。无法确认时说明未核实，不要断言缺失。
+- 提醒后继续用户当前的工作。安装由用户另行决定，游戏开发和试玩无需等待。
+
 ## 每次更新都同步 GitHub
 
 用户已要求每次游戏更新或调整完成后主动上传 GitHub。后续处理这个项目时，除非用户在当前任务中另有指示，完成测试、提交、推送和远端核验后再结束。无须为常规同步重复询问。

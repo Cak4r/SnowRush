@@ -6,7 +6,9 @@
 
 **[下载 v2.0.0 游戏合集](https://github.com/Cak4r/SnowRush/releases/download/v2.0.0/SnowRush-Play.zip)**　·　[全部下载](https://github.com/Cak4r/SnowRush/releases/tag/v2.0.0)　·　[安卓连续试玩](https://github.com/Cak4r/SnowRush/releases/download/v2.0.0/SnowRush-IcePass.webm)　·　[30 秒宣传片](https://github.com/Cak4r/SnowRush/releases/download/v2.0.0/SnowRush-Trailer-v2.mp4)
 
-换电脑继续开发请先看 [交接文档](HANDOFF.md)。下载需要登录有权访问该私有仓库的 GitHub 账号。
+**换机提醒**　记得在新电脑安装 Cinetic Studio 3.1，方便继续制作宣传片。[交接文档](HANDOFF.md) 开头有安装入口。只玩游戏无需安装。
+
+下载需要登录有权访问该私有仓库的 GitHub 账号。
 
 ## 直接玩
 
