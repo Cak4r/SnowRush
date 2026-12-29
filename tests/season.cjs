@@ -56,12 +56,13 @@ run('air, dive and score gates',()=>{
     assert.equal(g.score,0);g.land();
     assert.equal(g.flame,turns);assert.equal(g.lastScore.base,turns*50);assert.equal(g.score,turns*150);
   }
-  let g=single(2,{cap:13});g.takeOff();g.angle=R.TAU;g.mult=13;g.land();
+  let g=single(2,{cap:13});hit(g);assert(g.prone);g.takeOff();g.angle=R.TAU;g.mult=13;g.land();
   assert.equal(g.lastScore.total,10400);assert.equal(g.lastScore.base,800);
   g=single(4);g.takeOff();g.angle=R.TAU;g.land();assert.equal(g.lastScore.base,1000);
   g=single();g.takeOff(true,15.5);drive(g,199);assert(g.dived&&g.flame>0&&g.h>0);assert.equal(g.lastScore.base,200);
   g.angle=R.TAU*.49;g.land();assert(g.crash>0&&!g.flame);
-  g=single();g.takeOff(true,20.2);g.held=true;drive(g,382);assert(g.flips>=3);
+  g=single();g.takeOff(true,20.2);g.jump();drive(g,310);assert(g.angle>=3*R.TAU);
+  g.release();drive(g,72);assert.equal(g.flips,3);
   let x=single(),y=single();y.mult=13;drive(x,50);drive(y,50);assert.equal(x.speed,y.speed);
 });
 run('one token vs a complete chain and money vs points',()=>{
@@ -148,20 +149,27 @@ run('earn all 21 stars from an empty season with ordinary steering, jumps and re
     assert.equal(A.rank(p),n,JSON.stringify(A.tasks(p).filter(m=>!m.done)));
     assert.equal(p.stars,n*3);
   }
+  function collectCrew(){
+    const sled=make({mount:4,seed:13107,cap:A.caps[A.rank(p)]});
+    go(sled,135);assert(sled.skill());go(sled,336);sled.diveHeld=true;go(sled,394);A.settle(p,sled);
+  }
   play(2,0,0,true);expectRank(1);
-  play(6,9,137);expectRank(2);
-  play(0,9,186,false,true);play(0,1,6);expectRank(3);
-  play(6,9,137);play(0,9,186,false,true);expectRank(4);
-  play(0,0,0,true);
-  const sled=make({mount:4,seed:13107,cap:A.caps[A.rank(p)]});
-  go(sled,135);sled.skill();go(sled,336);sled.diveHeld=true;go(sled,394);A.settle(p,sled);expectRank(5);
+  play(6,9,110);collectCrew();expectRank(2);
+  play(0,9,6,false,true);expectRank(3);
+  play(6,9,110);play(0,9,6,false,true);expectRank(4);
+  play(0,0,0,true);collectCrew();expectRank(5);
   function shortRoute(route,mount,seed){
     const g=make({route,mount,seed,cap:A.caps[A.rank(p)]});
     for(let i=0;i<4500&&g.s<810;i++){if((g.crash||g.ice)&&i%14===0)g.jump();g.tick(0)}
     A.settle(p,g);
   }
   shortRoute(1,0,9217);play(2,0,0,true);expectRank(6);
-  play(6,9,137);shortRoute(3,8,470067);expectRank(7);
+  // Clear three full turns over the first ramp, then deliberately release.
+  const high=make({mount:9,seed:93773,cap:A.caps[A.rank(p)]});
+  go(high,96);high.jump();go(high,122);assert(high.skill());
+  for(let i=0;i<400&&high.angle<3*R.TAU&&!high.onGround;i++)high.tick(0);
+  high.release();go(high,222);assert.equal(high.stats.maxAirTurns,3);A.settle(p,high);
+  play(6,9,110);shortRoute(3,8,470067);expectRank(7);
   assert.equal(A.caps[A.rank(p)],16);assert.equal(A.tasks(p).length,0);
 });
 run('split timestamps and bounded streaming across seven regions',()=>{

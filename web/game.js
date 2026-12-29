@@ -22,6 +22,10 @@
   let focus=-1,turn=0,touch=false,autoTouch=matchMedia('(pointer:coarse)').matches;
   let pointer={x:0,y:0},look={x:0,y:0};
   const keys=new Set();
+  const jumpKeys=['Space','KeyW','ArrowUp'];
+  function releaseJump(){
+    if(held.jump<0&&!jumpKeys.some(k=>keys.has(k)))sim?.release();
+  }
   const held={steer:-1,jump:-1,drag:-1,look:-1,x:0,axis:0};
   const fingers=new Map();
   let tapAxis=0,tapTime=0;
@@ -134,13 +138,13 @@
     if(k!=='points')view.effects(sim,k,p);audio.play(k,p);SeasonUI.on(profile,sim,k,p);
     switch(k){
       case 'ready':announce('技能就绪',touch?'点闪电释放技能':'按 E 释放技能',1.17,1);break;
-      case 'ride':announce(rides[p].name,Rush.wing(p)?'接住了 · 注意飞行时间':rides[p].skill+' · 抵挡 '+rides[p].shield+' 次碰撞',1.27,3);break;
+      case 'ride':announce(rides[p].name,Rush.wing(p)?'点按振翅，脱离后可翻转':p===2?'站立时只能跳，趴滑后可翻转':rides[p].skill+' · 抵挡 '+rides[p].shield+' 次碰撞',1.27,3);break;
       case 'passenger':announce(rides[p].short+(Rush.wing(p)?'领航':'上车'),'队伍中有 '+sim.team.length+' 位同行伙伴',1.35,3);break;
       case 'lostSeat':announce('乘客离队','保住了'+rides[sim.mount].short+'，还可以接人',1.23,4);break;
-      case 'prone':announce('雪怪趴滑','跟上小伙伴，带它同行',1.229,4);break;
+      case 'prone':announce('雪怪趴滑','现在可以翻转、接小伙伴',1.229,4);break;
       case 'descent':announce('准备落地','看准下方坡面',1.04,3);break;
       case 'breakCloud':announce('穿过云层','',1.12,3);break;
-      case 'dive':announce('俯冲点火','松开翻转，留意坡面',1.04,2);break;
+      case 'dive':announce('俯冲点火',sim.spin&&sim.held?'看准角度松手':'留意下方坡面',1.04,2);break;
       case 'roof':announce('屋檐起飞','',1.12,3);break;
       case 'heater':announce('暖炉加速','',1.12,3);break;
       case 'cloud':announce('云上起跳','',1.14,3);break;
@@ -181,19 +185,20 @@
     visible('callout',!s.death&&playTime<callUntil);
     visible('air',!s.onGround&&s.angle>.03&&!s.death);
     if(!s.onGround){
-      const a=s.angle/TAU,degrees=Math.floor(a*360),diff=s.badAngle;
+      const degrees=Math.round(s.angle/TAU*360);
       text('degrees',degrees+'°');$('dot').style.transform='rotate(-'+degrees+'deg)';
-      $('air').classList.toggle('safe',s.canLand);text('landing',s.canLand?'可落地':'继续转');
+      $('air').classList.toggle('safe',s.canLand);
+      text('landing',s.canLand?(s.held?'可松手':'可落地'):(s.held?'继续转':'再按翻转'));
     }
     $('keytips').classList.toggle('faint',playTime>9.2);
     let prompt='';
     if(view.lookBack)prompt='松开回到前方';
     else if(!s.death&&s.crash<=0){
       if(s.s<37&&s.mount===0)prompt=touch?(splitSteering()?'':'左手滑动，右手按跳跃'):'沿着雪币滑行，接上前方的坐骑';
-      else if(s.s>=78&&s.s<104)prompt=touch?'长按跳跃，翻满一圈':'长按空格，翻满一圈';
+      else if(s.s>=78&&s.s<104&&s.canFlip)prompt=touch?'长按跳跃连翻，绿圈时松手':'长按空格连翻，绿圈时松手';
       else if(s.s>=130&&s.s<159)prompt=touch?'穿过绿色门可以加速':'按 A 左转，穿过绿色加速门';
       else if(s.gap<14&&s.energy>=100)prompt=touch?'雪崩逼近！点闪电加速':'雪崩逼近！按 E 加速';
-      else if(s.gap<13&&s.onGround)prompt=touch?'雪崩逼近！长按跳跃翻转加速':'雪崩逼近！长按空格翻转加速';
+      else if(s.gap<13&&s.onGround&&s.canFlip)prompt=touch?'雪崩逼近！长按跳跃翻转加速':'雪崩逼近！长按空格翻转加速';
     }
     text('prompt',prompt);visible('prompt',!!prompt&&s.t>2.72&&!s.ice);
     SeasonUI.draw(profile,s);
@@ -251,7 +256,7 @@
         (touch?row('触屏转向',switcher('steering',[['tap','左右点按'],['drag','滑动']])):'')+
         row(view?.software?'兼容画面':'画质',switchDisplay)+(view?.software?'':switcher('quality',[['auto','自动'],['low','流畅'],['balanced','均衡'],['high','精细'],['ultra','极致']])+
           '<p class="note quality-tip">'+({auto:'自动根据屏幕和帧率调整分辨率与场景细节。',low:'减少远景和飞雪，适合低功耗游玩。',balanced:'兼顾清晰度与帧率，保留冰壁反光。',high:'更清晰的雪纹、更密的树林和更远的山景。',ultra:'最高分辨率、晶洞细节与远景。适合高性能设备。'}[profile.quality]||'')+'</p>')+
-        '<p class="note">关闭镜头动效可减少摇晃。落地辅助会在剩余时间不够下一圈时自动收转。</p><button class="about" data-do="credits">角色来源与许可 '+icon('next')+'</button>'+bind('完成','back','check',true);
+        '<p class="note">按住跳跃会持续翻转。落地辅助只在松手后帮你把接近整圈的动作收稳，翻过头仍会摔倒。关闭镜头动效可减少摇晃。</p><button class="about" data-do="credits">角色来源与许可 '+icon('next')+'</button>'+bind('完成','back','check',true);
     }else if(k==='guide'){
       title='玩法指南';
       let cmds=touch?[['转向',splitSteering()?'点左侧向左，点右侧向右':'左半屏左右滑动'],['跳跃 / 后空翻','轻点 / 长按跳跃'],['释放技能','点亮后按闪电'],['视角 / 暂停','右上角相机 / 暂停']]:
@@ -259,8 +264,9 @@
       html=cmds.map(([k,v])=>row(k,'<span>'+v+'</span>')).join('')+
         (splitSteering()?'<p class="note">短点微调，长按持续转向，松开回正。转向时可以用另一根手指按跳跃。</p>':'')+
         '<div class="hint"><b>雪崩追逐</b>　自动下坡，躲避树、岩石和倒木。顶端雪崩距离归零就结束。按住'+(touch?'距离条':' R ')+'回头看。摔倒时连按跳跃加快起身。</div>'+
-        '<div class="hint"><b>追赶与同乘</b>　企鹅常见，雪怪只在部分冰洞前和谷地出现。雪怪首撞后趴滑，能再接企鹅。看见「车库」路牌，沿币串穿过红门换摩托。暖屋只补给。乘客先替车挡下撞击。</div>'+
-        '<div class="hint"><b>技巧</b>　收齐币串、穿门、稳稳翻满一圈都能点火。尾焰消失就要避障。空中'+(touch?'按俯冲':'按 S')+'加快下降，带飞时可提前松开。单圈基础分 50，再乘当前倍率。落地辅助能在时间不够时收住下一圈。</div>'+
+        '<div class="hint"><b>后空翻</b>　按住跳跃持续连翻，角度环变绿时松手。落地辅助仅在松手后帮你收稳，差得太远仍会摔倒。站立雪怪只能跳，首撞趴滑后可翻。带飞时点按振翅，脱离后可翻。</div>'+
+        '<div class="hint"><b>追赶与同乘</b>　企鹅常见，雪怪只在部分冰洞前和谷地出现。趴滑雪怪能接企鹅。沿币串穿过红门换摩托。暖屋只补给。乘客先替车挡下撞击，不影响摩托空翻。</div>'+
+        '<div class="hint"><b>技巧</b>　收齐币串、穿门、稳稳翻满一圈都能点火。尾焰消失就要避障。空中'+(touch?'按俯冲':'按 S')+'加快下降，带飞时可提前脱离。双板每圈基础分 50，再乘当前倍率。</div>'+
         '<p class="note">自由练习没有雪崩，可从「选坐骑」直接试骑。<br>暂停时可以换人。'+(touch?'':'按 Q 可在途中直接换人。')+'<br>画面异常可暂停后切换兼容画面。'+(touch?'':'快捷键 F8。')+'</p>'+bind('知道了','back','check',true);
     }else if(k==='stats'){
       title='我的雪季';
@@ -421,7 +427,7 @@
     if(e.ctrlKey||e.altKey||e.metaKey)return;
     if(display.blocked){e.preventDefault();return}
     if(e.code==='F8'){e.preventDefault();if(!e.repeat)display.interrupt('switch');return}
-    const k=e.code,enter=k==='Enter'||k==='NumpadEnter',jump=k==='Space'||k==='ArrowUp'||k==='KeyW';
+    const k=e.code,enter=k==='Enter'||k==='NumpadEnter',jump=jumpKeys.includes(k);
     if(k==='Tab'&&popup){
       const items=[...$('dialog').querySelectorAll('button:not(:disabled)')];let i=items.indexOf(document.activeElement);
       if(i<0||e.shiftKey&&i===0||!e.shiftKey&&i===items.length-1){
@@ -531,7 +537,7 @@
     endSide(e);
     if(e.pointerId===held.dive){held.dive=-1;if(sim)sim.diveHeld=false}
     if(e.pointerId===held.look){held.look=-1;view.lookBack=false}
-    if(e.pointerId===held.jump){held.jump=-1;sim?.release();$('jump').classList.remove('pressed')}
+    if(e.pointerId===held.jump){held.jump=-1;releaseJump();$('jump').classList.remove('pressed')}
     if(e.pointerId===held.steer){held.steer=-1;axis(held.x)}
     if(e.pointerId===held.drag)held.drag=-1;
   }
@@ -548,7 +554,7 @@
     document.addEventListener('keyup',e=>{
       if((e.code==='KeyS'||e.code==='ArrowDown')&&sim)sim.diveHeld=false;
       if(e.code==='KeyR'&&view)view.lookBack=false;
-      keys.delete(e.code);if(['Space','KeyW','ArrowUp'].includes(e.code)&&held.jump<0)sim?.release();
+      keys.delete(e.code);if(jumpKeys.includes(e.code))releaseJump();
     });
     document.addEventListener('pointerdown',pointerDown,{passive:false});
     document.addEventListener('pointermove',pointerMove);

@@ -110,8 +110,12 @@ const SeasonUI=(()=>{
     }
     $('iceVignette').hidden=!g.ice;
     $('dive').hidden=!alive||(g.h<2.35&&!g.flight)||g.rocket>0;
-    const cue=g.ice?'连点破冰':g.crash?'连点起身':g.flight?'振翅':g.h>1?'翻转':'跳跃';
-    const jump=$('jump').querySelector('span');if(jump.textContent!==cue)jump.textContent=cue;
+    const cue=g.ice?'连点破冰':g.crash?'连点起身':g.flight?'振翅':g.canFlip&&g.h>1?'翻转':'跳跃';
+    const hint=g.ice||g.crash||g.flight?cue:g.firstSled?'跳离雪橇':g.canFlip?'跳跃 · 长按连翻':'跳跃 · 趴滑后可翻';
+    const jump=$('jump'),label=jump.querySelector('span');
+    if(label.textContent!==cue)label.textContent=cue;
+    if(jump.getAttribute('aria-label')!==hint)jump.setAttribute('aria-label',hint);
+    set('jumpTip',hint);
     if(g.t>lastTick+.18&&alive){
       lastTick=g.t;
       const completed=tasks(p,g).find(m=>m.done&&!notified.has(m.id));
@@ -126,6 +130,7 @@ const SeasonUI=(()=>{
     else if(g.cave)field='低洞 · 注意冰锥';
     else if(g.ball>0)field='雪球 · '+g.ball.toFixed(1)+' 秒';
     else if(g.flight)field='飞行高度 '+Math.round(g.h)+' m　'+g.flight.toFixed(1)+' 秒';
+    else if(g.mount===2&&!g.prone)field='站立雪怪 · 趴滑后可翻';
     else if(g.suit&&g.mount===4)field='星夜之翼';
     if(field!==taskText){taskText=field;set('fieldInfo',field)}
     $('fieldInfo').hidden=!alive||!field;

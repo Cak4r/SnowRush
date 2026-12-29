@@ -315,8 +315,8 @@ body:not(.mobile) .touch,body:not(.mobile) #jump,body.mobile .desk{display:none}
 
 #avalanche{pointer-events:auto;cursor:grab;touch-action:none}
 #avalanche:active{background:#006997;cursor:grabbing}
-@media(max-width:1250px) and (min-aspect-ratio:22/25){.keytips span:last-child{display:none}}
-@media(max-width:980px) and (min-aspect-ratio:22/25){.keytips span:nth-child(3){display:none}}
+@media(max-width:1250px) and (min-aspect-ratio:22/25){.keytips>span:last-child{display:none}}
+@media(max-width:980px) and (min-aspect-ratio:22/25){.keytips>span:nth-child(3){display:none}}
 @media(max-width:780px) and (min-aspect-ratio:22/25){.keytips{display:none}}
 
 /* Recovery is DOM-based so that it remains readable without a graphics context. */

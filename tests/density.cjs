@@ -39,14 +39,17 @@ assert(total/km>3&&total/km<5);
 assert(all[1]>total*.36&&all[1]>all[2]*5&&all[1]>all[4]*5&&all.every((n,i)=>!i||n>0));
 console.log('PASS',JSON.stringify({routes,km,total,perKm:total/km,first:inFirst/routes,mins,all}));
 if(full){
-  for(const style of ['idle','skill','jump']){
+  for(const style of ['idle','skill','jump','release']){
     const values=[];let fullTeam=0,notCaught=0;
     for(let i=0;i<220;i++){
       const g=new R.Game({seed:i*731+11,route:0});
       for(let j=0;j<18000&&!g.death;j++){
         if(style!=='idle'&&j%25===0&&g.energy===100&&!g.boost)g.skill();
-        if(style==='jump'&&j%153===0)g.jump();
-        if(style==='jump'&&j%153===136)g.release();
+        if(style==='jump'||style==='release'){
+          if(j%153===0)g.jump();
+          // Same cadence, but the second player lets go when the dial turns green.
+          if(j%153===136||(style==='release'&&g.held&&g.angle>R.TAU*.9&&g.canLand))g.release();
+        }
         g.tick(0);
       }
       values.push(Math.floor(g.s));if(g.stats.maxTeam===3)fullTeam++;if(!g.death)notCaught++;
@@ -55,5 +58,6 @@ if(full){
     const median=(values[109]+values[110])/2;
     console.log('PASS',style,JSON.stringify({median,firstRegion:values.filter(d=>d>=850).length,fullTeam,notCaught}));
     if(style==='idle'){assert(median>330&&median<800);assert(fullTeam===0)}
+    if(style==='release')assert(median>850,'timing releases should clear the opening region');
   }
 }

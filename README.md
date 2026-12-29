@@ -4,7 +4,7 @@
 
 ![雪谷出发点](docs/snowrush.png)
 
-**[下载 v2.0.0 游戏合集](https://github.com/Cak4r/SnowRush/releases/download/v2.0.0/SnowRush-Play.zip)**　·　[全部下载](https://github.com/Cak4r/SnowRush/releases/tag/v2.0.0)　·　[安卓连续试玩](https://github.com/Cak4r/SnowRush/releases/download/v2.0.0/SnowRush-IcePass.webm)　·　[30 秒宣传片](https://github.com/Cak4r/SnowRush/releases/download/v2.0.0/SnowRush-Trailer-v2.mp4)
+**[试玩 v2.0.1 连续空翻预发布版](https://github.com/Cak4r/SnowRush/releases/tag/v2.0.1)**　·　[原版 v2.0.0 游戏合集](https://github.com/Cak4r/SnowRush/releases/download/v2.0.0/SnowRush-Play.zip)　·　[安卓连续试玩](https://github.com/Cak4r/SnowRush/releases/download/v2.0.0/SnowRush-IcePass.webm)　·　[30 秒宣传片](https://github.com/Cak4r/SnowRush/releases/download/v2.0.0/SnowRush-Trailer-v2.mp4)
 
 **换机提醒**　记得在新电脑安装 Cinetic Studio 3.1，方便继续制作宣传片。[交接文档](HANDOFF.md) 开头有安装入口。只玩游戏无需安装。
 
@@ -14,10 +14,10 @@
 
 | 平台 | 下载与启动 |
 |---|---|
-| Windows、macOS、Linux | 下载 [SnowRush.html](https://github.com/Cak4r/SnowRush/releases/latest/download/SnowRush.html)，双击打开。网页内置角色、音乐和雪道，可离线运行。 |
-| Android | 下载 [SnowRush-Android.apk](https://github.com/Cak4r/SnowRush/releases/latest/download/SnowRush-Android.apk)，安装后打开「雪线狂飙」。最低 Android 8，建议使用较新的系统 WebView。安装包无需网络权限。 |
-| iPhone 或手机浏览器 | 在 Windows 电脑上打开 [扫码启动器](https://github.com/Cak4r/SnowRush/releases/latest/download/SnowRush-Phone.exe)，选择与手机相同的家庭网络，点「开启扫码」，用手机相机扫码后进入 Safari 或 Chrome。 |
-| 静态站点 | 解压 [SnowRush-Web.zip](https://github.com/Cak4r/SnowRush/releases/latest/download/SnowRush-Web.zip)，将完整内容放在同一个站点目录。通过 HTTPS 访问后可缓存游戏文件。 |
+| Windows、macOS、Linux | 下载 [SnowRush.html · v2.0.1](https://github.com/Cak4r/SnowRush/releases/download/v2.0.1/SnowRush.html)，双击打开。网页内置角色、音乐和雪道，可离线运行。 |
+| Android 安装包 | [原签名 APK · v2.0.0](https://github.com/Cak4r/SnowRush/releases/download/v2.0.0/SnowRush-Android.apk) 保留旧版操作。要试玩连续空翻，请用手机浏览器扫码。两种入口的存档独立。 |
+| iPhone 或安卓浏览器 | 在 Windows 电脑上打开 [扫码启动器 · v2.0.1](https://github.com/Cak4r/SnowRush/releases/download/v2.0.1/SnowRush-Phone.exe)，选择与手机相同的家庭网络，点「开启扫码」，用手机相机扫码后进入 Safari 或 Chrome。 |
+| 静态站点 | 解压 [SnowRush-Web.zip · v2.0.1](https://github.com/Cak4r/SnowRush/releases/download/v2.0.1/SnowRush-Web.zip)，将完整内容放在同一个站点目录。通过 HTTPS 访问后可缓存游戏文件。 |
 
 扫码版只提供游戏页面。链接可供同一网络内持有链接的设备访问，请仅在可信的私人网络使用。游戏载入后可停止共享，刷新前须重新开启并扫码。访客网络、设备隔离和防火墙可能阻止连接。
 
@@ -30,7 +30,7 @@
 | 动作 | 键盘 | 手机 |
 |---|---|---|
 | 转向 | A / D 或 ← / → | 点或按住屏幕左右两侧 |
-| 跳跃与翻转 | 轻按或长按空格、W、↑ | 轻点或长按右下角跳跃 |
+| 跳跃与翻转 | 轻按空格、W 或 ↑ 跳跃，按住连翻 | 轻点右下角跳跃，按住连翻 |
 | 提速下降、结束带飞 | S 或 ↓ | 空中按俯冲 |
 | 起身与破冰 | 连按空格 | 连点跳跃 |
 | 释放技能 | E 或 Shift | 能量满后点左下角闪电 |
@@ -41,6 +41,12 @@
 | 音效、全屏 | M、F | 设置中可分开开关音效与音乐，安卓自动全屏 |
 | 兼容画面 | F8 | 暂停菜单中切换 |
 
+### 练一次三连翻
+
+选择「自由练习 → 晴空雪谷 → 云朵羊驼」，沿中线滑上约 96 米处的跳台。离台后按住跳跃，约 122 米时用另一只手点闪电或按 E 释放浮云步。越过 720° 后继续按住，接近 1080°、角度环变绿显示「可松手」时松开。稳稳着地才会结算三圈。
+
+**按住就持续翻转，松手才会收转。** 默认开启的落地辅助会帮你把接近整圈的动作收稳。松得太早可以再按，倒着落地仍会摔倒或损失保护。关闭「设置 → 落地辅助」后，仅保留松手时的短暂惯性。
+
 ## 追赶、同乘与风险
 
 ![冰洞内的雪摩托与乘客](docs/glacier.png)
@@ -48,12 +54,12 @@
 黄色路牌预告伙伴。动物会沿雪道向前移动，保持同线追上才能接到。伙伴间隔和种类随路线改变。
 
 - **浪花企鹅**最常见，速度较低，能吸引雪币。再追上一只时换乘。
-- **毛球雪怪**只在部分冰洞前和谷地出现。第一次撞击后趴滑，这时可以再接一只小伙伴。
+- **毛球雪怪**只在部分冰洞前和谷地出现。站立时能跳、不能空翻。第一次撞击后趴滑，这时可以空翻并再接一只小伙伴。
 - **极光雪摩托**在追逐中只从有「车库」牌的红门获得。暖屋仅补给。车上有一大一小两个座位，还能由一只飞行伙伴领航。新乘客替换同类座位，碰撞优先损失乘客。铃铛鹿橇能坐一大一小。
-- **赤羽山鹰、燕尾纸鸢、丹顶云鹤、星眸夜蝠**出现在高处。看准跳台、落差和币串，视高度用俯冲调整接触时机。
+- **赤羽山鹰、燕尾纸鸢、丹顶云鹤、星眸夜蝠**带飞时按跳跃会振翅，脱离后可重新按住跳跃空翻。雪怪当乘客或飞行伙伴在前方领航时，雪摩托仍能空翻。
 - **霜尾雪狼、噗噗龙、竹团大熊猫、云朵羊驼、翡翠滑龟、红叶小熊猫、灯芯石灵、弹力拳套**各有不同动作和主动技能。选坐骑时可以转动模型查看。
 
-完整收集币串、穿门、俯冲和空翻落地都能点火。尾焰分黄焰、炽焰和蓝焰。看尾焰剩余时间判断能否冲破障碍。落地辅助可以在下一圈时间不够时收转。分数倍率与实际速度分开计算，每 500 米记录一次用时和均速。
+完整收集币串、穿门、俯冲和空翻落地都能点火。尾焰分黄焰、炽焰和蓝焰。看尾焰剩余时间判断能否冲破障碍。分数倍率与实际速度分开计算，每 500 米记录一次用时和均速。
 
 ## 雪季与设置
 

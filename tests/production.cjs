@@ -24,8 +24,10 @@ run({path:'release/SnowRush.html',size:mobile?[390,844]:[1280,720],mobile},async
     await p.keyboard.down('a');await p.waitForTimeout(480);await p.keyboard.up('a');
     await p.keyboard.down('d');await p.waitForTimeout(455);await p.keyboard.up('d');
     await p.keyboard.down('Space');await test(()=>!document.getElementById('air').hidden);
+    await test(()=>parseInt(document.getElementById('degrees').textContent)>=325&&document.getElementById('air').classList.contains('safe'));
+    await p.keyboard.up('Space');
     await test(()=>!document.getElementById('callout').hidden&&document.getElementById('shout').textContent.includes('落地'));
-    await p.keyboard.up('Space');await p.keyboard.press('c');
+    await p.keyboard.press('c');
     await test(()=>document.getElementById('viewTag').textContent==='1');
     await p.keyboard.press('Escape');
   }

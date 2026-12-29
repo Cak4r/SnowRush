@@ -2,6 +2,26 @@
 
 ## 从仓库开始
 
+### v2.0.1 网页预发布
+
+先按下文安装开发依赖，准备 Chrome、Python 3 和 qrcode 8.2。Windows 下可用以下命令复测并生成网页和扫码版。
+
+~~~powershell
+npm test
+npm run test:balance
+python tools/build.py --qa --zip
+npm run test:browser
+npm run test:quality
+python tools/share.py
+python tools/release_files.py --web-preview
+~~~
+
+可单独运行 `node tests/flips.cjs` 验证键盘与触屏越过 720° 后松手三翻落地、站立雪怪禁翻和趴滑解锁。该测试使用 `build/qa.html` 和临时浏览器存档。
+
+预发布校验会对比当前源码、单页、启动器内嵌页面与网站包。只上传 `build/release-allowlist.json` 列出的四个文件，标为 GitHub 预发布，保留 v2.0.0 正式版和原签名 APK。完整版本的打包与签名流程见下文。
+
+### 常规构建
+
 游戏的运行资源已经包含在 web 目录内。构建网页只需 Python 3，物理测试只需 Node.js。以下命令在项目根目录执行。
 
 ~~~sh

@@ -1,5 +1,6 @@
-"""Verify a complete v2 release locally. This script never uploads or signs anything."""
+"""Verify a complete release or a web-only preview. Never uploads or signs anything."""
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import zipfile
@@ -53,15 +54,38 @@ def check(path):
                 if archive.read(key) != (output / key).read_bytes():
                     raise ValueError('Stale play bundle ' + key)
 
+def check_web_preview():
+    from build import bundle
+    page = output / 'SnowRush.html'
+    if page.read_text(encoding='utf8') != bundle().replace('/* TEST_HOOK */', ''):
+        raise ValueError('Rebuild SnowRush.html from the current sources')
+    if page.read_bytes() not in (output / 'SnowRush-Phone.exe').read_bytes():
+        raise ValueError('Rebuild the Windows launcher from this HTML')
+    web = root / 'web'
+    files = {p.relative_to(web).as_posix(): p for p in web.rglob('*') if p.is_file()}
+    with zipfile.ZipFile(output / 'SnowRush-Web.zip') as archive:
+        if sorted(archive.namelist()) != sorted(files):
+            raise ValueError('Unexpected web archive file list')
+        for name, path in files.items():
+            if path.is_symlink() or archive.read(name) != path.read_bytes():
+                raise ValueError('Unexpected web file ' + name)
+
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--web-preview', action='store_true',
+                        help='Only the offline HTML, static site and Windows QR launcher')
+    preview = parser.parse_args().web_preview
+    targets = ('SnowRush.html', 'SnowRush-Web.zip', 'SnowRush-Phone.exe') if preview else assets
     sums = {}
-    for name in assets:
+    for name in targets:
         file = output / name
         check(file)
         if (root / name).is_file() and digest(root / name) != digest(file):
             raise ValueError('Update release copy of ' + name)
         sums[name] = digest(file)
-    if sums['SnowRush.blend'] != digest(root / 'art/SnowRush.blend'):
+    if preview:
+        check_web_preview()
+    elif sums['SnowRush.blend'] != digest(root / 'art/SnowRush.blend'):
         raise ValueError('Stale Blender project')
     listing = output / 'SHA256SUMS.txt'
     listing.write_bytes(''.join(f'{value}  {name}\n' for name, value in sorted(sums.items())).encode())

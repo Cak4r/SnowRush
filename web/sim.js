@@ -116,7 +116,9 @@ const Rush = ((Book)=>{
     get board(){return this.onGround?Math.atan(pitch(this.s)):this.landingTilt+this.angle}
     get badAngle(){const v=this.angle+(this.onGround?0:this.landingTilt-Math.atan(pitch(this.s)));return Math.abs(v-TAU*Math.round(v/TAU))}
     get canLand(){return this.badAngle<=this.tolerance}
-    get tolerance(){return this.assist?.91:.66}
+    get canFlip(){return !this.firstSled&&!wing(this.mount)&&(this.mount!==2||this.prone)}
+    get assisting(){return this.assist&&!this.held}
+    get tolerance(){return this.assisting?.91:.66}
     get flightRatio(){return this.flightSpan?this.flight/this.flightSpan:0}
     count(key,n=1){this.stats[key]=(this.stats[key]||0)+n}
     award(label,base,chain=true){
@@ -301,11 +303,14 @@ const Rush = ((Book)=>{
       else if(rides[o.arg].type==='runner'||rides[o.arg].type==='heavy')o.alt=.13*Math.abs(Math.sin(o.anim*1.74));
       if(o.s>o.plan+52)o.used=true;
     }
+    resetRotation(){
+      this.spin=false;this.angle=0;this.rotationSpeed=0;this.align=0;
+    }
     liftOff(bonus=true){
       this.onGround=false;this.h=Math.max(.07,this.h);this.vy=Math.max(this.vy,6.3);
       this.flightSpan=4.65+(this.perk==='soar'&&this.mount===3?2:0);
       this.flight=this.flightSpan;this.flightBoost=0;this.flightScored=false;
-      this.spin=this.held=false;this.angle=0;this.rotationSpeed=0;this.air=0;this.airPeak=this.h;
+      this.resetRotation();this.held=false;this.air=0;this.airPeak=this.h;
       this.landingTilt=-.114;this.dived=false;this.diveTimer=0;
       if(bonus)this.ignite(3,2.163);
     }
@@ -313,7 +318,7 @@ const Rush = ((Book)=>{
       if(!wing(this.mount))return;
       const from=this.mount;
       this.flight=this.flightBoost=0;this.mount=0;this.guard=0;
-      this.vy=Math.min(-2,this.vy);this.held=false;this.angle=0;this.spin=false;this.dived=false;
+      this.vy=Math.min(-2,this.vy);this.held=false;this.resetRotation();this.dived=false;
       this.emit('leave',{id:from,why:'flight'});this.emit('descent',from);
     }
     addSeat(id){
@@ -351,6 +356,7 @@ const Rush = ((Book)=>{
       this.flight=this.flightBoost=0;
       if(old!==id)this.team=[];
       if(wing(id))this.liftOff(!manual);
+      else if(!this.canFlip)this.resetRotation();
       if(!manual){
         const preserve=vehicle(id)&&old&&old!==id&&!vehicle(old);
         const carried=preserve?[old,...had]:old!==id?had:[];
@@ -391,8 +397,8 @@ const Rush = ((Book)=>{
       this.vy=(power||k)+(this.mount===1?.67:this.mount===5?1.033:this.mount===9?1.15:0)+
         clamp(pitch(this.s)*this.speed,-4.1,.41);
       this.h=Math.max(lift||0,this.h,ramp?1.17:.042);
-      this.air=0;this.angle=0;this.spin=false;this.buffer=0;this.airPeak=this.h;
-      this.diveTimer=0;this.dived=false;this.rotationSpeed=0;this.align=0;this.landingTilt=Math.atan(pitch(this.s));
+      this.air=0;this.resetRotation();this.buffer=0;this.airPeak=this.h;
+      this.diveTimer=0;this.dived=false;this.landingTilt=Math.atan(pitch(this.s));
       this.emit(ramp?'ramp':'jump');
     }
     skill(){
@@ -434,7 +440,7 @@ const Rush = ((Book)=>{
           this.prone=true;this.emit('prone');return 'prone';
         }
         if(this.guard===0){
-          this.mount=0;this.flight=0;this.flightBoost=0;this.emit('leave',{id,why:'hit'});
+          this.mount=0;this.prone=false;this.flight=0;this.flightBoost=0;this.emit('leave',{id,why:'hit'});
         }
         this.emit('guard',{id,left:this.guard});return 'guard';
       }
@@ -458,6 +464,7 @@ const Rush = ((Book)=>{
       this.emit('rescue');return true;
     }
     land(on='snow'){
+      if(!this.canFlip)this.resetRotation();
       const turns=Math.round(this.angle/TAU),error=this.badAngle;
       const hardHit=this.vy-this.speed*pitch(this.s);
       this.landingSpeed=-hardHit;this.onGround=true;this.h=0;this.vy=0;
@@ -475,7 +482,7 @@ const Rush = ((Book)=>{
         this.ignite(Math.min(turns,3),.58+turns*.327+(clean?.174:0));
         this.emit('flip',{turns,clean});
       }else this.emit('land',this.landingSpeed);
-      this.angle=0;this.rotationSpeed=0;this.spin=false;this.air=0;this.landingTilt=0;
+      this.resetRotation();this.air=0;this.landingTilt=0;
       if(this.buffer>0&&this.crash<=0&&on==='snow')this.takeOff(false);
       return !bad&&!hard;
     }
@@ -573,31 +580,25 @@ const Rush = ((Book)=>{
       }
     }
     rotation(dt){
-      const brisk=this.mount===1&&this.perk==='spin'?1.24:1;
-      const rate=TAU*(vehicle(this.mount)?.825:this.mount===2?.93:1.012)*brisk*(this.team.some(wing)?1.094:1);
-      const airborne=this.air>.134;
-      const whole=Math.floor((this.angle+.0001)/TAU),part=this.angle-whole*TAU;
-      const latched=this.assist&&whole>0&&part<.126;
-      if(this.held&&airborne&&!this.crash)this.spin=true;
-      if(this.spin&&this.held){
-        let ready=true;
-        if(latched){
-          const span=TAU/rate-.088;
-          const travel=this.speed*span;
-          const future=surface(this.s+travel,this.x)-surface(this.s,this.x);
-          ready=(this.h+this.vy*span-6.925*span*span-future>0)&&!this.cave;
-        }
-        if(!ready){this.angle=whole*TAU;this.rotationSpeed=0}
-        else{
-          const movement=dt*rate;
-          this.angle+=movement;this.rotationSpeed=rate;
-          if(Math.floor(this.angle/TAU)>whole){this.emit('rotation',whole+1);this.angle=(whole+1)*TAU;this.align=.058}
-        }
-      }else if(this.spin){
-        this.rotationSpeed*=Math.exp(-dt*33);
-        this.angle+=this.rotationSpeed*dt;
+      // A held jump owns the rotation. Never forecast a landing or discard
+      // angular travel at a turn boundary, including during a powered glide.
+      if(this.canFlip&&this.held&&this.air>.134&&!this.crash){
+        const brisk=this.mount===1&&this.perk==='spin'?1.24:1;
+        const whole=Math.floor(this.angle/TAU);
+        this.spin=true;
+        this.rotationSpeed=TAU*(vehicle(this.mount)?.825:this.mount===2?.93:1.012)*brisk*(this.team.some(wing)?1.094:1);
+        this.angle+=dt*this.rotationSpeed;
+        if(Math.floor(this.angle/TAU)>whole){this.emit('rotation',whole+1);this.align=.058}
+      }else if(this.spin&&!this.held){
         const nearest=Math.round(this.angle/TAU)*TAU;
-        if(Math.abs(nearest-this.angle)<(this.assist?.684:.282))this.angle=damp(this.angle,nearest,17,dt);
+        if(this.assisting&&Math.abs(nearest-this.angle)<=this.tolerance){
+          this.rotationSpeed=0;
+          this.angle=damp(this.angle,nearest,17,dt);
+          if(Math.abs(nearest-this.angle)<.0001)this.angle=nearest;
+        }else{
+          this.rotationSpeed*=Math.exp(-dt*33);
+          this.angle+=this.rotationSpeed*dt;
+        }
       }
       const toward=Math.atan(pitch(this.s+this.speed*.088))+
         clamp(this.vy*.017,-.176,.195)*clamp(this.h/1.93,0,1);
